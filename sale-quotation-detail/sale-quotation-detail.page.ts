@@ -15,8 +15,10 @@ import {
 } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray, FormGroup } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
+import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
 import { PURCHASE_Quotation } from 'src/app/models/model-list-interface';
 import { lib } from 'src/app/services/static/global-functions';
+import { ApiSetting } from 'src/app/services/static/api-setting';
 
 @Component({
 	selector: 'app-sale-quotation-detail',
@@ -63,7 +65,8 @@ export class SaleQuotationDetailPage extends PageBase {
 		public cdr: ChangeDetectorRef,
 		public loadingController: LoadingController,
 		public commonService: CommonService,
-		public staffProvider: HRM_StaffProvider
+		public staffProvider: HRM_StaffProvider,
+		public sysConfigService: SYS_ConfigService
 	) {
 		super();
 		this.pageConfig.isDetailPage = true;
@@ -75,6 +78,7 @@ export class SaleQuotationDetailPage extends PageBase {
 			IDRequester: [''],
 			IDRequestBranch: [''],
 			IDBusinessPartner: [''],
+			IDOpportunity: [null],
 			Id: new FormControl({ value: '', disabled: true }),
 			Code: [''],
 			Name: [''],
@@ -101,29 +105,61 @@ export class SaleQuotationDetailPage extends PageBase {
 			DeletedLines: [''],
 		});
 	}
+
+	/** Prefill from Opp hub: /sale-quotation/0?IDOpportunity=&IDBusinessPartner=&Name= */
+	applyCreateQueryDefaults() {
+		if (this.id && this.id != 0) return;
+		const qp = this.route?.snapshot?.queryParamMap;
+		if (!qp) return;
+		const oppId = Number(qp.get('IDOpportunity') || 0);
+		const partnerId = Number(qp.get('IDBusinessPartner') || 0);
+		const name = (qp.get('Name') || '').trim();
+		const patch: any = {};
+		if (oppId > 0) patch.IDOpportunity = oppId;
+		if (partnerId > 0) patch.IDBusinessPartner = partnerId;
+		if (name) patch.Name = name;
+		if (!Object.keys(patch).length) return;
+		this.DefaultItem = { ...this.DefaultItem, ...patch };
+		if (!this.item) this.item = { Id: 0 };
+		Object.assign(this.item, patch);
+		if (this.formGroup) {
+			this.formGroup.patchValue(patch);
+			Object.keys(patch).forEach((k) => this.formGroup.controls[k]?.markAsDirty());
+		}
+	}
+
 	preLoadData(event) {
 		this.checkingCanEdit = this.pageConfig.canEdit;
 		this.contentTypeList = [
 			{ Code: 'Item', Name: 'Items' },
 			{ Code: 'Service', Name: 'Service' },
 		];
-		Promise.all([this.env.getStatus('PurchaseQuotation'), this.contactProvider.read({ IsVendor: true, Take: 20 }), this.env.getStatus('PurchaseQuotationLine')]).then(
-			(values: any) => {
-				if (values[0]) this.statusList = values[0];
-				if (values[1] && values[1].data) {
-					this._vendorDataSource.selected.push(...values[1].data);
-				}
-				if (values[2]) this.statusLinesList = values[2];
-				super.preLoadData(event);
+		this.applyCreateQueryDefaults();
+		Promise.all([
+			this.env.getStatus('SaleQuotation').catch(() => this.env.getStatus('PurchaseQuotation')),
+			this.contactProvider.read({ IsVendor: true, Take: 20 }),
+			this.env.getStatus('PurchaseQuotationLine'),
+			this.sysConfigService.getConfig(this.env.selectedBranch, ['SALE_Quotation_ValidUntilDays'], { SALE_Quotation_ValidUntilDays: 7 }),
+		]).then((values: any) => {
+			if (values[0]) this.statusList = values[0];
+			if (values[1] && values[1].data) {
+				this._vendorDataSource.selected.push(...values[1].data);
 			}
-		);
+			if (values[2]) this.statusLinesList = values[2];
+			this._validUntilDays = this.parseValidUntilDays(values[3]?.SALE_Quotation_ValidUntilDays);
+			super.preLoadData(event);
+		});
 	}
+
+	_validUntilDays = 7;
 
 	loadedData(event) {
 		this.pageConfig.canEdit = this.checkingCanEdit;
 		this.buildFormGroup();
-		if (!['Open', 'Confirmed', 'Unapproved'].includes(this.item.Status)) this.pageConfig.canEdit = false;
+		this.applyCreateQueryDefaults();
+		if (!['Open', 'Draft', 'Confirmed', 'Unapproved'].includes(this.item.Status)) this.pageConfig.canEdit = false;
 		super.loadedData(event);
+		this.applyDefaultValidUntilDate();
 		this.setQuotationLines();
 		if (this.item.SourceType == 'FromPurchaseQuotation') {
 			this.formGroup.disable();
@@ -136,7 +172,32 @@ export class SaleQuotationDetailPage extends PageBase {
 		this._vendorDataSource.initSearch();
 		if (this.item.Status == 'Approved') this.pageConfig.ShowConfirm = true;
 		else this.pageConfig.ShowConfirm = false;
-		console.log(this.formGroup);
+
+		// B5: direct submit/approve/reject on detail when form permission allows (not only Request screen).
+		const st = this.item?.Status;
+		this.pageConfig.ShowSubmit = ['Open', 'Draft', 'Confirmed', 'Unapproved'].includes(st);
+		this.pageConfig.ShowApprove = st === 'Submitted';
+		this.pageConfig.ShowDisapprove = ['Submitted', 'Approved'].includes(st);
+		this.pageConfig.ShowMarkSent = ['Approved', 'Confirmed', 'Accepted', 'CustomerAccepted'].includes(st);
+		this.pageConfig.ShowNewVersion = ['Approved', 'Confirmed', 'Accepted', 'CustomerAccepted', 'Sent', 'Expired', 'Closed'].includes(st);
+		this.pageConfig.ShowExtendValid = st === 'Expired';
+	}
+
+	parseValidUntilDays(raw: any): number {
+		const n = Number(raw);
+		return Number.isFinite(n) && n >= 0 ? n : 7;
+	}
+
+	applyDefaultValidUntilDate() {
+		if (this.item?.Id) return;
+		const current = this.formGroup.controls.ValidUntilDate?.value;
+		if (current) return;
+		const days = this._validUntilDays ?? 7;
+		const until = new Date();
+		until.setHours(0, 0, 0, 0);
+		until.setDate(until.getDate() + days);
+		this.formGroup.controls.ValidUntilDate.setValue(until.toISOString());
+		this.formGroup.controls.ValidUntilDate.markAsDirty();
 	}
 
 	async saveChange() {
@@ -358,6 +419,104 @@ export class SaleQuotationDetailPage extends PageBase {
 					this.env.showMessage('Failed', 'danger');
 				});
 		});
+	}
+
+	/** Detail toolbar uses PageBase → provider.apiPath; SALE Quotation wires CustomAPI via ApiSetting (same as list). */
+	private quotationApprovalPost(path: string) {
+		return this.pageProvider.commonService.connect('POST', ApiSetting.apiDomain(path), { Ids: [this.item.Id] }).toPromise();
+	}
+
+	submitForApproval() {
+		if (!this.pageConfig.canSubmit || !this.pageConfig.ShowSubmit || this.submitAttempt || !this.item?.Id) return;
+		this.env
+			.actionConfirm('submit', 0, this.item?.Name, this.pageConfig.pageTitle, () => this.quotationApprovalPost('SALE/Quotation/Submit/'))
+			.then(() => {
+				this.env.showMessage('Submit successfully!', 'success');
+				this.submitAttempt = false;
+				this.refresh();
+			})
+			.catch((err: any) => {
+				if (err != 'User abort action') this.env.showMessage('Cannot submit, please try again', 'danger');
+			});
+	}
+
+	approve() {
+		if (!this.pageConfig.canApprove || !this.pageConfig.ShowApprove || this.submitAttempt || !this.item?.Id) return;
+		this.env
+			.actionConfirm('approve', 0, this.item?.Name, this.pageConfig.pageTitle, () => this.quotationApprovalPost('SALE/Quotation/Approve/'))
+			.then(() => {
+				this.env.showMessage('Approved successfully!', 'success');
+				this.submitAttempt = false;
+				this.refresh();
+			})
+			.catch((err: any) => {
+				if (err != 'User abort action') this.env.showMessage('Cannot approve, please try again', 'danger');
+			});
+	}
+
+	disapprove() {
+		if (!this.pageConfig.canApprove || !this.pageConfig.ShowDisapprove || this.submitAttempt || !this.item?.Id) return;
+		this.env
+			.actionConfirm('disapprove', 0, this.item?.Name, this.pageConfig.pageTitle, () => this.quotationApprovalPost('SALE/Quotation/Disapprove/'))
+			.then(() => {
+				this.env.showMessage('Disapprove successfully!', 'success');
+				this.submitAttempt = false;
+				this.refresh();
+			})
+			.catch((err: any) => {
+				if (err != 'User abort action') this.env.showMessage('Cannot disapprove, please try again', 'danger');
+			});
+	}
+
+	markSent() {
+		if (!this.pageConfig.ShowMarkSent || !this.item?.Id) return;
+		this.env
+			.showLoading('Please wait for a few moments', this.quotationApprovalPost('SALE/Quotation/MarkSent'))
+			.then(() => {
+				this.env.showMessage('Marked as sent', 'success');
+				this.refresh();
+			})
+			.catch((err: any) => this.env.showMessage(err?.error?.Message || err?.message || 'Failed', 'danger'));
+	}
+
+	createNewVersion() {
+		if (!this.pageConfig.ShowNewVersion || !this.item?.Id) return;
+		this.env
+			.showPrompt('Create a new draft version from this quotation?', null, 'New version', 'Create', 'Cancel')
+			.then(() =>
+				this.env.showLoading(
+					'Please wait for a few moments',
+					this.pageProvider.commonService.connect('POST', ApiSetting.apiDomain('SALE/Quotation/NewVersion'), { Ids: [this.item.Id] }).toPromise()
+				)
+			)
+			.then((created: any) => {
+				this.env.showMessage('New version created', 'success');
+				const id = created?.Id || created?.id;
+				if (id) this.nav('sale-quotation/' + id, 'forward');
+				else this.refresh();
+			})
+			.catch((err: any) => {
+				if (err !== 'User abort action' && err != null) this.env.showMessage(err?.error?.Message || err?.message || 'Failed', 'danger');
+			});
+	}
+
+	extendValidUntil() {
+		if (!this.pageConfig.ShowExtendValid || !this.item?.Id) return;
+		const days = this._validUntilDays || 7;
+		const until = new Date();
+		until.setDate(until.getDate() + days);
+		this.env
+			.showLoading(
+				'Please wait for a few moments',
+				this.pageProvider.commonService
+					.connect('POST', ApiSetting.apiDomain('SALE/Quotation/ExtendValidUntil'), { Id: this.item.Id, ValidUntilDate: until.toISOString() })
+					.toPromise()
+			)
+			.then(() => {
+				this.env.showMessage('Validity extended', 'success');
+				this.refresh();
+			})
+			.catch((err: any) => this.env.showMessage(err?.error?.Message || err?.message || 'Failed', 'danger'));
 	}
 
 	//TODO: Remove empty functions

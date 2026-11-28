@@ -282,6 +282,10 @@
 								</ion-buttons>
 
 								<ion-buttons class="ion-justify-content-end" slot="end">
+									<ion-note *ngIf="item?.Version" class="ion-margin-end">v{{ item.Version }}<span *ngIf="item.IsCurrent"> · {{ 'Current' | translate }}</span></ion-note>
+									<ion-button *ngIf="pageConfig.ShowMarkSent" fill="outline" size="small" (click)="markSent()">{{ 'Mark sent' | translate }}</ion-button>
+									<ion-button *ngIf="pageConfig.ShowExtendValid" fill="outline" size="small" (click)="extendValidUntil()">{{ 'Extend validity' | translate }}</ion-button>
+									<ion-button *ngIf="pageConfig.ShowNewVersion" fill="outline" size="small" (click)="createNewVersion()">{{ 'New version' | translate }}</ion-button>
 									<ion-button style="margin-right: 0" *ngIf="pageConfig.ShowConfirm" fill="solid" expand="block" size="small" (click)="confirmSaleQuotation()">
 										<ion-icon name="checkmark-circle-outline"></ion-icon>
 										{{'Confirm' | translate}}
