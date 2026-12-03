@@ -22,6 +22,7 @@ import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 
 import { EInvoiceService } from 'src/app/services/custom/einvoice.service';
+import { applySearchedItems, sameItemId, seedLineItem, upsertSelectedItem } from './sale-order-line-item';
 
 @Component({
 	selector: 'app-sale-order-detail',
@@ -353,7 +354,17 @@ export class SaleOrderDetailPage extends PageBase {
 			this.LoadTaxCodeDataSource(this.item._Customer);
 
 			this.orderDetailProvider.read({ IDOrder: this.id }).then((result: any) => {
-				this.item.OrderLines = result.data;
+				this.item.OrderLines = result.data || [];
+				this.item.OrderLines.forEach((line) => {
+					const seed = seedLineItem(line);
+					if (seed) {
+						const selected = upsertSelectedItem(this.itemListSelected, seed);
+						line._itemData = line._itemData || selected;
+						if (selected?.Name) line.ItemName = selected.Name;
+						if (selected?.Code) line.ItemCode = selected.Code;
+					}
+				});
+				this.itemSearch();
 				let count = 0;
 				this.item.OrderLines.forEach((line) => {
 					line._UoMPrice = line.UoMPrice;
@@ -374,7 +385,7 @@ export class SaleOrderDetailPage extends PageBase {
 				//     this.addOrderLineForm(orderLine);
 				// }
 
-				let ids = this.item.OrderLines.map((i) => i.IDItem);
+				let ids = this.item.OrderLines.map((i) => i.IDItem).filter((id) => id != null && id !== '');
 				if (ids.length) {
 					this.itemProvider
 						.search({
@@ -384,16 +395,8 @@ export class SaleOrderDetailPage extends PageBase {
 							Id: JSON.stringify(ids),
 						})
 						.toPromise()
-						.then((result: any) => {
-							result.forEach((i) => {
-								if (this.itemListSelected.findIndex((d) => d.Id == i.Id) == -1) {
-									this.itemListSelected.push(i);
-								}
-								let lines = this.item.OrderLines.filter((d) => d.IDItem == i.Id);
-								lines.forEach((line) => {
-									line._itemData = i;
-								});
-							});
+						.then((items: any) => {
+							applySearchedItems(this.item.OrderLines, this.itemListSelected, items || []);
 						})
 						.finally(() => {
 							this.itemSearch();
@@ -543,10 +546,12 @@ export class SaleOrderDetailPage extends PageBase {
 	itemListInput$ = new Subject<string>();
 	itemListSelected = [];
 
+	compareItemId = sameItemId;
+
 	itemSearch() {
 		this.itemListLoading = false;
 		this.itemList$ = concat(
-			of(this.itemListSelected),
+			of(this.itemListSelected.slice()),
 			this.itemListInput$.pipe(
 				distinctUntilChanged(),
 				tap(() => (this.itemListLoading = true)),
@@ -569,8 +574,9 @@ export class SaleOrderDetailPage extends PageBase {
 
 	changedIDItem(selectedItem, line) {
 		if (selectedItem) {
-			if (this.itemListSelected.findIndex((d) => d.Id == selectedItem.Id) == -1) {
-				this.itemListSelected.push(selectedItem);
+			const before = this.itemListSelected.length;
+			upsertSelectedItem(this.itemListSelected, selectedItem);
+			if (this.itemListSelected.length !== before) {
 				this.itemSearch();
 			}
 

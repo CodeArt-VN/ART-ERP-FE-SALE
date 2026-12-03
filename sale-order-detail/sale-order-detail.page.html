@@ -344,14 +344,14 @@
 										[labelForId]="'IDItem'+idx"
 										[items]="itemList$ | async"
 										[typeahead]="itemListInput$"
-										[virtualScroll]="true"
+										[compareWith]="compareItemId"
 										bindLabel="Name"
 										bindValue="Id"
 										placeholder="{{'Search for name, code or phone number' | translate}}"
 									>
-										<ng-template ng-label-tmp let-i="item">
-											<b *ngIf="i.Code" [title]="i.Id" [title]="i.Name"> {{i.Code}} </b>
-											{{i.Name}}
+										<ng-template ng-label-tmp let-selected="item">
+											<b *ngIf="selected?.Code || i.ItemCode" [title]="selected?.Id || i.IDItem">{{ selected?.Code || i.ItemCode }}</b>
+											{{ selected?.Name || i.ItemName }}
 										</ng-template>
 										<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
 											<div *ngIf="i">
