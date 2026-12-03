@@ -1,5 +1,8 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
+		<ion-button (click)="export()" *ngIf="pageConfig.canExport && item?.Id" title="{{'Export' | translate}}">
+			<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
+		</ion-button>
 		<ion-button (click)="importClick()" *ngIf="pageConfig.canEdit && item?.Id" title="{{'Import product' | translate}}">
 			<ion-icon slot="icon-only" name="cloud-upload-outline"></ion-icon>
 		</ion-button>

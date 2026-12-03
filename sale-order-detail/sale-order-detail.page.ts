@@ -1014,6 +1014,22 @@ export class SaleOrderDetailPage extends PageBase {
 		this.nav('sale-order/close-order/' + this.item.Id);
 	}
 
+	export() {
+		if (this.submitAttempt) return;
+		const id = this.formGroup?.get('Id')?.value;
+		if (!id) return;
+		this.submitAttempt = true;
+		return this.env
+			.showLoading('Please wait for a few moments', this.orderDetailProvider.export({ IDOrder: id }))
+			.then((response: any) => {
+				this.downloadURLContent(response);
+				this.submitAttempt = false;
+			})
+			.catch(() => {
+				this.submitAttempt = false;
+			});
+	}
+
 	importClick() {
 		this.importfile.nativeElement.value = '';
 		this.importfile.nativeElement.click();

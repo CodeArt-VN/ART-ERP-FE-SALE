@@ -4,7 +4,7 @@ import { AuthGuard } from 'src/app/guards/app.guard';
 export const SALERoutes: Routes = [
     
     // sale-order3 is the list UI; keeps SYS_Form Code / URL sale-order
-    { path: 'sale-order', loadChildren: () => import('./sale-order3/sale-order3.module').then(m => m.SaleOrder3PageModule), canActivate: [AuthGuard] },
+    { path: 'sale-order', loadChildren: () => import('./sale-order/sale-order.module').then(m => m.SaleOrderPageModule), canActivate: [AuthGuard] },
     { path: 'sale-order3', loadChildren: () => import('./sale-order3/sale-order3.module').then(m => m.SaleOrder3PageModule), canActivate: [AuthGuard] },
     { path: 'sale-order2', loadChildren: () => import('./sale-order2/sale-order2.module').then(m => m.SaleOrder2PageModule), canActivate: [AuthGuard] },
     { path: 'sale-order/:id', loadChildren: () => import('./sale-order-detail/sale-order-detail.module').then(m => m.SaleOrderDetailPageModule), canActivate: [AuthGuard] },
