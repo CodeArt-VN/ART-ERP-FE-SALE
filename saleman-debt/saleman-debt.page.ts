@@ -2,9 +2,8 @@ import { Component, ViewChild } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { SALE_OrderProvider } from 'src/app/services/static/services.service';
 import { Location } from '@angular/common';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { SALE_OrderService } from '../.services/sale-order.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { SalemanDebtModalPage } from '../saleman-debt-modal/saleman-debt-modal.page';
 
@@ -18,7 +17,7 @@ export class SalemanDebtPage extends PageBase {
 	branchList = [];
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
 
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
@@ -34,6 +33,7 @@ export class SalemanDebtPage extends PageBase {
 	}
 
 	preLoadData(event) {
+		this.pageProvider.useSalemanDebtList();
 		this.query.IDOwner = this.pageConfig.canViewAllData ? 'all' : this.env.user.StaffID;
 		this.query.ShowDebt = 'All';
 		//this.sort.OrderDate = 'OrderDate';
@@ -42,9 +42,6 @@ export class SalemanDebtPage extends PageBase {
 	}
 
 	loadData(event) {
-		this.pageProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SALE/Order/SalemanDebtList');
-		};
 		super.loadData(event);
 	}
 

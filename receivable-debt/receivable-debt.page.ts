@@ -2,9 +2,8 @@ import { Component, ViewChild } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { SALE_OrderProvider } from 'src/app/services/static/services.service';
 import { Location } from '@angular/common';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { SALE_OrderService } from '../.services/sale-order.service';
 import { lib } from 'src/app/services/static/global-functions';
 
 @Component({
@@ -22,7 +21,7 @@ export class ReceivableDebtPage extends PageBase {
 	};
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
 		public alertCtrl: AlertController,
@@ -37,6 +36,7 @@ export class ReceivableDebtPage extends PageBase {
 	}
 
 	preLoadData(event) {
+		this.pageProvider.useDebtList();
 		this.query.IDOwner = this.pageConfig.canViewAllData ? 'all' : this.env.user.StaffID;
 
 		this.query.ShowDebt = 'All';
@@ -54,9 +54,6 @@ export class ReceivableDebtPage extends PageBase {
 	}
 
 	loadData(event) {
-		this.pageProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SALE/Order/DebtList');
-		};
 		super.loadData(event);
 	}
 

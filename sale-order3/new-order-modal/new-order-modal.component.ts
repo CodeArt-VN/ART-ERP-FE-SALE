@@ -2,7 +2,7 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { Subject, of, timer } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap, takeUntil, tap } from 'rxjs/operators';
-import { CommonService } from 'src/app/services/core/common.service';
+import { SALE_OrderService } from '../../.services/sale-order.service';
 import { EnvService } from 'src/app/services/core/env.service';
 import { listCacheScope, readCachedList, writeCachedList } from './new-order-modal.cache';
 import { readCachedGeo, resolveGeo } from './new-order-modal.geo';
@@ -52,7 +52,7 @@ export class SaleOrder3NewOrderModalComponent implements OnInit, OnDestroy {
 
 	constructor(
 		private modalCtrl: ModalController,
-		private commonService: CommonService,
+		private saleOrderService: SALE_OrderService,
 		private env: EnvService,
 		private so3Offline: SaleOrder3OfflineService
 	) {}
@@ -221,7 +221,7 @@ export class SaleOrder3NewOrderModalComponent implements OnInit, OnDestroy {
 			query.Lat = this.originLat;
 			query.Long = this.originLng;
 		}
-		return this.commonService.connect('GET', 'SALE/Order/CustomerPicker', query).pipe(
+		return this.saleOrderService.customerPicker(query).pipe(
 			map((rows) => ({
 				rows: mapCustomerPickerRows(Array.isArray(rows) ? rows : []),
 				error: false,

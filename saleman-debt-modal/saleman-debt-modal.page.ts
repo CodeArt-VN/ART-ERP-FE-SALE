@@ -1,15 +1,17 @@
 import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
 import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { HRM_StaffProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
+import {
+	HRM_StaffProvider,
+} from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 
 @Component({
 	selector: 'app-saleman-debt-modal',
@@ -21,7 +23,7 @@ export class SalemanDebtModalPage extends PageBase {
 	@Input() selectedOrders;
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
 		public staffProvider: HRM_StaffProvider,
 
 		public env: EnvService,
@@ -103,12 +105,7 @@ export class SalemanDebtModalPage extends PageBase {
 
 	createReceipt() {
 		let publishEventCode = this.pageConfig.pageName;
-		let apiPath = {
-			method: 'POST',
-			url: function () {
-				return ApiSetting.apiDomain('SALE/Order/CreateReceipt/');
-			},
-		};
+		
 
 		return new Promise((resolve, reject) => {
 			if (!this.item.IDOwner || !this.item.Amount) {
@@ -122,9 +119,7 @@ export class SalemanDebtModalPage extends PageBase {
 				//     this.modalController.dismiss(this.item);
 				// }, 0);
 
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), this.item)
-					.toPromise()
+				this.pageProvider.createReceipt(this.item)
 					.then((resp: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });

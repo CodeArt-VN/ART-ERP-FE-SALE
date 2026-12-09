@@ -29,20 +29,17 @@ describe('SaleOrderMobilePage', () => {
 	});
 
 	it('fetchAndUpsertListItem queries MobileList by Id', async () => {
-		const urls: string[] = [];
+		const useMobileList = jasmine.createSpy('useMobileList');
 		component.pageProvider = {
-			apiPath: { getList: { url: () => '' } },
-			read: jasmine.createSpy('read').and.callFake((q: any) => {
-				urls.push(component.pageProvider.apiPath.getList.url());
-				return Promise.resolve({ data: [{ Id: q.Id, Status: 'New' }] });
-			}),
+			useMobileList,
+			read: jasmine.createSpy('read').and.callFake((q: any) => Promise.resolve({ data: [{ Id: q.Id, Status: 'New' }] })),
 		} as any;
 		(component as any).listFetchSeqById = new Map();
 
 		const row = await component.fetchAndUpsertListItem(42);
 
+		expect(useMobileList).toHaveBeenCalled();
 		expect(component.pageProvider.read).toHaveBeenCalledWith({ Id: 42 }, true);
-		expect(urls[0]).toContain('SALE/Order/MobileList');
 		expect(row.Id).toBe(42);
 	});
 });

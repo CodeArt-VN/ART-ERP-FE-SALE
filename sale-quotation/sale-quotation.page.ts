@@ -2,10 +2,9 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { SALE_QuotationProvider } from 'src/app/services/static/services.service';
 import { Location } from '@angular/common';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { SALE_QuotationService } from '../.services/sale-quotation.service';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
 @Component({
 	selector: 'app-sale-quotation',
@@ -16,7 +15,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 export class SaleQuotationPage extends PageBase {
 	statusList: any = [];
 	constructor(
-		public pageProvider: SALE_QuotationProvider,
+		public pageProvider: SALE_QuotationService,
 		public sysConfigService: SYS_ConfigService,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
@@ -62,7 +61,7 @@ export class SaleQuotationPage extends PageBase {
 		let Ids = this.selectedItems.map((d) => d.Id);
 		this.env.showPrompt(null, null, 'Do you want to confirm?').then((_) => {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'SALE/Quotation/Confirm/', { Ids: Ids }).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.confirm({ Ids: Ids }))
 				.then((x) => {
 					this.env.showMessage('Confirmed', 'success');
 					this.refresh();
@@ -89,9 +88,8 @@ export class SaleQuotationPage extends PageBase {
 				let postDTO = { Ids: [] };
 				postDTO.Ids = this.selectedItems.map((e) => e.Id);
 
-				this.pageProvider.commonService
-					.connect('POST', ApiSetting.apiDomain('SALE/Quotation/Submit/'), postDTO)
-					.toPromise()
+				this.pageProvider
+					.submit(postDTO)
 					.then((savedItem: any) => {
 						this.env.publishEvent({
 							Code: this.pageConfig.pageName,
@@ -124,9 +122,8 @@ export class SaleQuotationPage extends PageBase {
 				let postDTO = { Ids: [] };
 				postDTO.Ids = this.selectedItems.map((e) => e.Id);
 
-				this.pageProvider.commonService
-					.connect('POST', ApiSetting.apiDomain('SALE/Quotation/Approve/'), postDTO)
-					.toPromise()
+				this.pageProvider
+					.approve(postDTO)
 					.then((savedItem: any) => {
 						this.env.publishEvent({
 							Code: this.pageConfig.pageName,
@@ -158,9 +155,8 @@ export class SaleQuotationPage extends PageBase {
 				let postDTO = { Ids: [] };
 				postDTO.Ids = this.selectedItems.map((e) => e.Id);
 
-				this.pageProvider.commonService
-					.connect('POST', ApiSetting.apiDomain('SALE/Quotation/Disapprove/'), postDTO)
-					.toPromise()
+				this.pageProvider
+					.disapprove(postDTO)
 					.then((savedItem: any) => {
 						this.env.publishEvent({
 							Code: this.pageConfig.pageName,
@@ -174,33 +170,4 @@ export class SaleQuotationPage extends PageBase {
 					});
 			});
 	}
-
-	// cancel() {
-	// 	if (this.submitAttempt) return;
-	// 	this.env
-	// 		.showPrompt({ code: 'Bạn có chắc muốn HỦY {value} báo giá đang chọn?', value: this.selectedItems.length }, null, {
-	// 			code: 'Huỷ {value} báo giá',
-	// 			value: this.selectedItems.length,
-	// 		})
-	// 		.then((_) => {
-	// 			this.submitAttempt = true;
-	// 			let postDTO = { Ids: [] };
-	// 			postDTO.Ids = this.selectedItems.map((e) => e.Id);
-
-	// 			this.pageProvider.commonService
-	// 				.connect('POST', ApiSetting.apiDomain('SALE/Quotation/Cancel/'), postDTO)
-	// 				.toPromise()
-	// 				.then((savedItem: any) => {
-	// 					this.env.publishEvent({
-	// 						Code: this.pageConfig.pageName,
-	// 					});
-	// 					this.env.showMessage('Saving completed!', 'success');
-	// 					this.submitAttempt = false;
-	// 				})
-	// 				.catch((err) => {
-	// 					this.submitAttempt = false;
-	// 					console.log(err);
-	// 				});
-	// 		});
-	// }
 }

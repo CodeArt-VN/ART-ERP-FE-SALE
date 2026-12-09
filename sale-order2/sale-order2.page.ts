@@ -3,9 +3,10 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
-import { AC_ARInvoiceProvider, SALE_OrderProvider, SHIP_ShipmentProvider, SHIP_VehicleProvider } from 'src/app/services/static/services.service';
+import { AC_ARInvoiceProvider, SHIP_VehicleProvider } from 'src/app/services/static/services.service';
+import { SALE_OrderService } from '../.services/sale-order.service';
+import { SHIP_ShipmentService } from '../../SHIP/.services/shipment.service';
 import { SaleOrderARInvoiceModalPage } from '../sale-order-create-arinvoice-modal/sale-order-create-arinvoice-modal.page';
 import { SaleOrderMergeARInvoiceModalPage } from '../sale-order-merge-arinvoice-modal/sale-order-merge-arinvoice-modal.page';
 import { SaleOrderMergeModalPage } from '../sale-order-merge-modal/sale-order-merge-modal.page';
@@ -47,8 +48,8 @@ export class SaleOrder2Page extends PageBase {
 	nestleFormGroup: FormGroup;
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
-		public shipmentProvider: SHIP_ShipmentProvider,
+		public pageProvider: SALE_OrderService,
+		public shipmentProvider: SHIP_ShipmentService,
 		public vehicleProvider: SHIP_VehicleProvider,
 		public arInvoiceProvider: AC_ARInvoiceProvider,
 		public sysConfigService: SYS_ConfigService,
@@ -110,7 +111,6 @@ export class SaleOrder2Page extends PageBase {
 		this.pageConfig.sort = sorted;
 		
 
-
 		Promise.all([
 			this.sysConfigService.getConfig(
 				this.env.selectedBranch,
@@ -159,10 +159,7 @@ export class SaleOrder2Page extends PageBase {
 	}
 
 	loadShipmentList() {
-		this.shipmentProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SHIP/Shipment/List');
-		};
-		this.shipmentProvider.read(this.shipmentQuery).then((resp: any) => {
+		this.shipmentProvider.readShipmentList(this.shipmentQuery).then((resp: any) => {
 			this.shipmentList = resp.data;
 			this.shipmentList.forEach((i) => {
 				i.DeliveryDateText = lib.dateFormat(i.DeliveryDate, 'dd/mm/yy hh:MM');
@@ -280,19 +277,11 @@ export class SaleOrder2Page extends PageBase {
 		};
 
 		let publishEventCode = this.pageConfig.pageName;
-		let apiPath = {
-			method: 'PUT',
-			url: function () {
-				return ApiSetting.apiDomain('SHIP/Shipment/QuickAddSO/');
-			},
-		};
-
 		if (this.submitAttempt == false) {
 			this.submitAttempt = true;
 
-			this.pageProvider.commonService
-				.connect(apiPath.method, apiPath.url(), shipment)
-				.toPromise()
+			this.shipmentProvider
+				.quickAddSO(shipment)
 				.then((savedItem: any) => {
 					if (publishEventCode) {
 						this.env.publishEvent({ Code: publishEventCode });
@@ -519,14 +508,13 @@ export class SaleOrder2Page extends PageBase {
 		}
 		this.submitAttempt = true;
 
-		this.pageProvider.commonService
-			.connect('GET', 'SALE/Order/MasanImport', {
+		this.pageProvider
+			.masanImport({
 				JobId: 1,
 				Kho: this.masanImportParam.wareHouse,
 				StartDate: this.masanImportParam.featureDate,
 				EndDate: this.masanImportParam.featureDate,
 			})
-			.toPromise()
 			.then((fileurl) => {
 				this.submitAttempt = false;
 				this.pageConfig.isShowSearch = true;
@@ -634,14 +622,10 @@ export class SaleOrder2Page extends PageBase {
 		}
 		this.submitAttempt = true;
 
-		let wareHouse = this.masanImportParam.wareHouse;
-		this.pageProvider.apiPath.postImport.method = 'UPLOAD';
-		this.pageProvider.apiPath.postImport.url = function () {
-			return ApiSetting.apiDomain('SALE/Order/ImportFile?Kho=' + wareHouse);
-		};
+		const wareHouse = this.masanImportParam.wareHouse;
 
 		this.pageProvider
-			.import(event.target.files[0])
+			.importMasanFile(event.target.files[0], wareHouse)
 			.then((response) => {
 				this.submitAttempt = false;
 				this.refresh();

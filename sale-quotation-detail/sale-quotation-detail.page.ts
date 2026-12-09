@@ -10,16 +10,14 @@ import {
 	PURCHASE_QuotationProvider,
 	PURCHASE_RequestDetailProvider,
 	PURCHASE_RequestProvider,
-	SALE_QuotationProvider,
 	WMS_ItemProvider,
 } from 'src/app/services/static/services.service';
+import { SALE_QuotationService } from '../.services/sale-quotation.service';
 import { FormBuilder, Validators, FormControl, FormArray, FormGroup } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { SYS_ConfigService } from 'src/app/services/custom/system-config.service';
 import { PURCHASE_Quotation } from 'src/app/models/model-list-interface';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
-
 @Component({
 	selector: 'app-sale-quotation-detail',
 	templateUrl: './sale-quotation-detail.page.html',
@@ -51,7 +49,7 @@ export class SaleQuotationDetailPage extends PageBase {
 	});
 
 	constructor(
-		public pageProvider: SALE_QuotationProvider,
+		public pageProvider: SALE_QuotationService,
 		public contactProvider: CRM_ContactProvider,
 		public branchProvider: BRA_BranchProvider,
 		public itemProvider: WMS_ItemProvider,
@@ -410,7 +408,7 @@ export class SaleQuotationDetailPage extends PageBase {
 		let Ids = [this.item.Id];
 		this.env.showPrompt(null, null, 'Do you want to confirm?').then((_) => {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'SALE/Quotation/Confirm/', { Ids: Ids }).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.confirm({ Ids: Ids }))
 				.then((x) => {
 					this.env.showMessage('Confirmed', 'success');
 					this.refresh();
@@ -421,15 +419,10 @@ export class SaleQuotationDetailPage extends PageBase {
 		});
 	}
 
-	/** Detail toolbar uses PageBase → provider.apiPath; SALE Quotation wires CustomAPI via ApiSetting (same as list). */
-	private quotationApprovalPost(path: string) {
-		return this.pageProvider.commonService.connect('POST', ApiSetting.apiDomain(path), { Ids: [this.item.Id] }).toPromise();
-	}
-
 	submitForApproval() {
 		if (!this.pageConfig.canSubmit || !this.pageConfig.ShowSubmit || this.submitAttempt || !this.item?.Id) return;
 		this.env
-			.actionConfirm('submit', 0, this.item?.Name, this.pageConfig.pageTitle, () => this.quotationApprovalPost('SALE/Quotation/Submit/'))
+			.actionConfirm('submit', 0, this.item?.Name, this.pageConfig.pageTitle, () => this.pageProvider.approvalForId(this.item.Id, 'Submit/'))
 			.then(() => {
 				this.env.showMessage('Submit successfully!', 'success');
 				this.submitAttempt = false;
@@ -443,7 +436,7 @@ export class SaleQuotationDetailPage extends PageBase {
 	approve() {
 		if (!this.pageConfig.canApprove || !this.pageConfig.ShowApprove || this.submitAttempt || !this.item?.Id) return;
 		this.env
-			.actionConfirm('approve', 0, this.item?.Name, this.pageConfig.pageTitle, () => this.quotationApprovalPost('SALE/Quotation/Approve/'))
+			.actionConfirm('approve', 0, this.item?.Name, this.pageConfig.pageTitle, () => this.pageProvider.approvalForId(this.item.Id, 'Approve/'))
 			.then(() => {
 				this.env.showMessage('Approved successfully!', 'success');
 				this.submitAttempt = false;
@@ -457,7 +450,7 @@ export class SaleQuotationDetailPage extends PageBase {
 	disapprove() {
 		if (!this.pageConfig.canApprove || !this.pageConfig.ShowDisapprove || this.submitAttempt || !this.item?.Id) return;
 		this.env
-			.actionConfirm('disapprove', 0, this.item?.Name, this.pageConfig.pageTitle, () => this.quotationApprovalPost('SALE/Quotation/Disapprove/'))
+			.actionConfirm('disapprove', 0, this.item?.Name, this.pageConfig.pageTitle, () => this.pageProvider.approvalForId(this.item.Id, 'Disapprove/'))
 			.then(() => {
 				this.env.showMessage('Disapprove successfully!', 'success');
 				this.submitAttempt = false;
@@ -471,7 +464,7 @@ export class SaleQuotationDetailPage extends PageBase {
 	markSent() {
 		if (!this.pageConfig.ShowMarkSent || !this.item?.Id) return;
 		this.env
-			.showLoading('Please wait for a few moments', this.quotationApprovalPost('SALE/Quotation/MarkSent'))
+			.showLoading('Please wait for a few moments', this.pageProvider.approvalForId(this.item.Id, 'MarkSent'))
 			.then(() => {
 				this.env.showMessage('Marked as sent', 'success');
 				this.refresh();
@@ -486,7 +479,7 @@ export class SaleQuotationDetailPage extends PageBase {
 			.then(() =>
 				this.env.showLoading(
 					'Please wait for a few moments',
-					this.pageProvider.commonService.connect('POST', ApiSetting.apiDomain('SALE/Quotation/NewVersion'), { Ids: [this.item.Id] }).toPromise()
+					this.pageProvider.newVersion({ Ids: [this.item.Id] })
 				)
 			)
 			.then((created: any) => {
@@ -508,9 +501,7 @@ export class SaleQuotationDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.pageProvider.commonService
-					.connect('POST', ApiSetting.apiDomain('SALE/Quotation/ExtendValidUntil'), { Id: this.item.Id, ValidUntilDate: until.toISOString() })
-					.toPromise()
+				this.pageProvider.extendValidUntil({ Id: this.item.Id, ValidUntilDate: until.toISOString() })
 			)
 			.then(() => {
 				this.env.showMessage('Validity extended', 'success');

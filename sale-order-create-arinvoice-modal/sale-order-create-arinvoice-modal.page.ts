@@ -1,15 +1,20 @@
 import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { AC_ARInvoiceService } from 'src/app/pages/ACCOUNTANT/.services/ac-ar-invoice.service';
 import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { CRM_ContactProvider, SALE_OrderDetailProvider, SALE_OrderProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
+import {
+	CRM_ContactProvider,
+	SALE_OrderDetailProvider,
+	SALE_OrderProvider,
+	WMS_ItemProvider,
+} from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 import { lib } from 'src/app/services/static/global-functions';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 
 @Component({
 	selector: 'app-sale-order-create-arinvoice-modal',
@@ -26,6 +31,7 @@ export class SaleOrderARInvoiceModalPage extends PageBase {
 		public OrderDetailProvider: SALE_OrderDetailProvider,
 		public contactProvider: CRM_ContactProvider,
 		public itemProvider: WMS_ItemProvider,
+		public arInvoiceProvider: AC_ARInvoiceService,
 
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -309,12 +315,7 @@ export class SaleOrderARInvoiceModalPage extends PageBase {
 
 	splitARInvoice() {
 		let publishEventCode = this.pageConfig.pageName;
-		let apiPath = {
-			method: 'POST',
-			url: function () {
-				return ApiSetting.apiDomain('AC/ARInvoice/SplitSOToARInvoices/');
-			},
-		};
+		
 
 		return new Promise((resolve, reject) => {
 			if (!this.isCanSplit) {
@@ -330,9 +331,7 @@ export class SaleOrderARInvoiceModalPage extends PageBase {
 					this.item.CreatedBy = this.env.user.UserName;
 				}
 
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), this.item)
-					.toPromise()
+				this.arInvoiceProvider.splitSOToARInvoices(this.item)
 					.then((savedItem: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });

@@ -4,7 +4,6 @@ import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 import {
-	SALE_OrderProvider,
 	BRA_BranchProvider,
 	CRM_ContactProvider,
 	SALE_OrderDetailProvider,
@@ -16,8 +15,8 @@ import { CommonService } from 'src/app/services/core/common.service';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
+import { SALE_OrderService } from '../.services/sale-order.service';
 import { SaleOrderMobileAddContactModalPage } from '../sale-order-mobile-add-contact-modal/sale-order-mobile-add-contact-modal.page';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -35,7 +34,7 @@ export class SaleOrderMobileDetailPage extends PageBase {
 	showRemark = false;
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
 		public orderDetailProvider: SALE_OrderDetailProvider,
 		public branchProvider: BRA_BranchProvider,
 		public contactProvider: CRM_ContactProvider,
@@ -875,13 +874,6 @@ export class SaleOrderMobileDetailPage extends PageBase {
 		if (this.submitAttempt) {
 			return;
 		}
-		this.pageProvider.apiPath.postItem.url = function () {
-			return ApiSetting.apiDomain('SALE/Order/Add');
-		};
-		this.pageProvider.apiPath.putItem.url = function (id) {
-			return ApiSetting.apiDomain('SALE/Order/Update/') + id;
-		};
-
 		if (
 			this.pageConfig.canEdit ||
 			((this.pageConfig.canChangeTypeOfReviewOrder || this.pageConfig.canChangeTypeOfReviewOrder || this.pageConfig.canUseDiscountFromSalesman) && this.item.IDStatus == 103)

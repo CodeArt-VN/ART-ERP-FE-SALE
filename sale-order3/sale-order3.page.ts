@@ -4,9 +4,8 @@ import { AlertController, LoadingController, ModalController, NavController, Pop
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
-import { SALE_OrderProvider } from 'src/app/services/static/services.service';
+import { SALE_OrderService } from '../.services/sale-order.service';
 import {
 	DEMO_CATEGORIES,
 	DEMO_OUTLETS,
@@ -90,7 +89,7 @@ export class SaleOrder3Page extends PageBase {
 	}
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
 		public alertCtrl: AlertController,
@@ -414,10 +413,8 @@ export class SaleOrder3Page extends PageBase {
 			.then(() => {
 				if (this.submitAttempt) return;
 				this.submitAttempt = true;
-				const url = ApiSetting.apiDomain('SALE/Order/SubmitSalesmanOrdersForApproval/');
-				this.pageProvider.commonService
-					.connect('POST', url, null)
-					.toPromise()
+				this.pageProvider
+					.submitSalesmanOrdersForApproval(null)
 					.then(() => {
 						this.env.publishEvent({ Code: this.pageConfig.pageName });
 						this.env.showMessage('Saving completed!', 'success');

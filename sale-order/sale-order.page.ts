@@ -1,11 +1,15 @@
+import { SHIP_ShipmentService } from 'src/app/pages/SHIP/.services/shipment.service';
+import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
 import { Component, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
-import { AC_ARInvoiceProvider, SALE_OrderProvider, SHIP_ShipmentProvider, SHIP_VehicleProvider } from 'src/app/services/static/services.service';
+import {
+	AC_ARInvoiceProvider,
+	SHIP_VehicleProvider,
+} from 'src/app/services/static/services.service';
 import { SaleOrderARInvoiceModalPage } from '../sale-order-create-arinvoice-modal/sale-order-create-arinvoice-modal.page';
 import { SaleOrderMergeARInvoiceModalPage } from '../sale-order-merge-arinvoice-modal/sale-order-merge-arinvoice-modal.page';
 import { SaleOrderMergeModalPage } from '../sale-order-merge-modal/sale-order-merge-modal.page';
@@ -46,8 +50,8 @@ export class SaleOrderPage extends PageBase {
 	nestleFormGroup: FormGroup;
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
-		public shipmentProvider: SHIP_ShipmentProvider,
+		public shipmentService: SHIP_ShipmentService,
+		public pageProvider: SALE_OrderService,
 		public vehicleProvider: SHIP_VehicleProvider,
 		public arInvoiceProvider: AC_ARInvoiceProvider,
 		public sysConfigService: SYS_ConfigService,
@@ -157,10 +161,7 @@ export class SaleOrderPage extends PageBase {
 	}
 
 	loadShipmentList() {
-		this.shipmentProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SHIP/Shipment/List');
-		};
-		this.shipmentProvider.read(this.shipmentQuery).then((resp: any) => {
+		this.shipmentService.readShipmentList(this.shipmentQuery).then((resp: any) => {
 			this.shipmentList = resp.data;
 			this.shipmentList.forEach((i) => {
 				i.DeliveryDateText = lib.dateFormat(i.DeliveryDate, 'dd/mm/yy hh:MM');
@@ -221,298 +222,6 @@ export class SaleOrderPage extends PageBase {
 		this.refresh();
 	}
 
-	// submitForApproval() {
-	// 	if (!this.pageConfig.canSubmitOrdersForApproval) {
-	// 		return;
-	// 	}
-	// 	// !(i.IDStatus == 101 || i.IDStatus == 102)
-	// 	let itemsCanNotProcess = this.selectedItems.filter((i) => !(i.Status == 'New' || i.Status == 'Unapproved'));
-	// 	if (itemsCanNotProcess.length == this.selectedItems.length) {
-	// 		this.env.showMessage('Your selected invoices cannot be approved. Please select new or draft or disapproved ones', 'warning');
-	// 	} else {
-	// 		itemsCanNotProcess.forEach((i) => {
-	// 			i.checked = false;
-	// 		});
-	// 		//   i.IDStatus == 101 || i.IDStatus == 102
-	// 		this.selectedItems = this.selectedItems.filter((i) => i.Status == 'New' || i.Status == 'Unapproved');
-
-	// 		this.alertCtrl
-	// 			.create({
-	// 				header: 'Gửi duyệt ' + this.selectedItems.length + ' đơn hàng',
-	// 				//subHeader: '---',
-	// 				message: 'Bạn có chắc muốn gửi duyệt ' + this.selectedItems.length + ' đơn hàng đang chọn?',
-	// 				buttons: [
-	// 					{
-	// 						text: 'Không',
-	// 						role: 'cancel',
-	// 						handler: () => {
-	// 							//console.log('Không xóa');
-	// 						},
-	// 					},
-	// 					{
-	// 						text: 'Gửi duyệt',
-	// 						cssClass: 'danger-btn',
-	// 						handler: () => {
-	// 							let publishEventCode = this.pageConfig.pageName;
-	// 							let apiPath = {
-	// 								method: 'POST',
-	// 								url: function () {
-	// 									return ApiSetting.apiDomain('SALE/Order/SubmitOrdersForApproval/');
-	// 								},
-	// 							};
-
-	// 							if (this.submitAttempt == false) {
-	// 								this.submitAttempt = true;
-
-	// 								let postDTO = { Ids: [] };
-	// 								postDTO.Ids = this.selectedItems.map((e) => e.Id);
-
-	// 								this.pageProvider.commonService
-	// 									.connect(apiPath.method, apiPath.url(), postDTO)
-	// 									.toPromise()
-	// 									.then((savedItem: any) => {
-	// 										if (publishEventCode) {
-	// 											this.env.publishEvent({
-	// 												Code: publishEventCode,
-	// 											});
-	// 										}
-	// 										this.env.showMessage('Saving completed!', 'warning');
-	// 										this.submitAttempt = false;
-	// 									})
-	// 									.catch((err) => {
-	// 										this.submitAttempt = false;
-	// 										//console.log(err);
-	// 									});
-	// 							}
-	// 						},
-	// 					},
-	// 				],
-	// 			})
-	// 			.then((alert) => {
-	// 				alert.present();
-	// 			});
-	// 	}
-	// }
-
-	// approve() {
-	// 	if (!this.pageConfig.canApprove) {
-	// 		return;
-	// 	}
-	// 	// !(i.IDStatus == 103 || i.IDStatus == 110)
-	// 	let itemsCanNotProcess = this.selectedItems.filter((i) => !(i.Status == 'Submitted' || i.Status == 'Redelivery'));
-	// 	if (itemsCanNotProcess.length == this.selectedItems.length) {
-	// 		this.env.showMessage('Your selected order cannot be approved. Please only select pending for approval order', 'warning');
-	// 	} else {
-	// 		itemsCanNotProcess.forEach((i) => {
-	// 			i.checked = false;
-	// 		});
-	// 		//   i.IDStatus == 103 || i.IDStatus == 110
-	// 		this.selectedItems = this.selectedItems.filter((i) => i.Status == 'Submitted' || i.Status == 'Redelivery');
-
-	// 		this.alertCtrl
-	// 			.create({
-	// 				header: 'Duyệt ' + this.selectedItems.length + ' đơn hàng',
-	// 				//subHeader: '---',
-	// 				message: 'Bạn có chắc muốn xác nhận ' + this.selectedItems.length + ' đơn hàng đang chọn?',
-	// 				buttons: [
-	// 					{
-	// 						text: 'Không',
-	// 						role: 'cancel',
-	// 						handler: () => {
-	// 							//console.log('Không xóa');
-	// 						},
-	// 					},
-	// 					{
-	// 						text: 'Duyệt',
-	// 						cssClass: 'danger-btn',
-	// 						handler: () => {
-	// 							let publishEventCode = this.pageConfig.pageName;
-	// 							let apiPath = {
-	// 								method: 'POST',
-	// 								url: function () {
-	// 									return ApiSetting.apiDomain('SALE/Order/ApproveOrders/');
-	// 								},
-	// 							};
-
-	// 							if (this.submitAttempt == false) {
-	// 								this.submitAttempt = true;
-
-	// 								let postDTO = { Ids: [] };
-	// 								postDTO.Ids = this.selectedItems.map((e) => e.Id);
-
-	// 								this.pageProvider.commonService
-	// 									.connect(apiPath.method, apiPath.url(), postDTO)
-	// 									.toPromise()
-	// 									.then((savedItem: any) => {
-	// 										if (publishEventCode) {
-	// 											this.env.publishEvent({
-	// 												Code: publishEventCode,
-	// 											});
-	// 										}
-	// 										this.env.showMessage('Saving completed!', 'success');
-	// 										this.submitAttempt = false;
-	// 									})
-	// 									.catch((err) => {
-	// 										this.submitAttempt = false;
-	// 										//console.log(err);
-	// 									});
-	// 							}
-	// 						},
-	// 					},
-	// 				],
-	// 			})
-	// 			.then((alert) => {
-	// 				alert.present();
-	// 			});
-	// 	}
-	// }
-
-	// disapprove() {
-	// 	if (!this.pageConfig.canApprove) {
-	// 		return;
-	// 	}
-	// 	// !(i.IDStatus == 103 || i.IDStatus == 104)
-	// 	let itemsCanNotProcess = this.selectedItems.filter((i) => !(i.Status == 'Submitted' || i.Status == 'Approved'));
-	// 	if (itemsCanNotProcess.length == this.selectedItems.length) {
-	// 		this.env.showMessage('Your selected invoices cannot be disaaproved. Please select approved or pending for approval invoice', 'warning');
-	// 	} else {
-	// 		itemsCanNotProcess.forEach((i) => {
-	// 			i.checked = false;
-	// 		});
-
-	// 		//   i.IDStatus == 103 || i.IDStatus == 104
-	// 		this.selectedItems = this.selectedItems.filter((i) => i.Status == 'Submitted' || i.Status == 'Approved');
-
-	// 		this.alertCtrl
-	// 			.create({
-	// 				header: 'Trả lại ' + this.selectedItems.length + ' đơn hàng',
-	// 				//subHeader: '---',
-	// 				message: 'Bạn có chắc muốn trả lại ' + this.selectedItems.length + ' đơn hàng đang chọn?',
-	// 				buttons: [
-	// 					{
-	// 						text: 'Không',
-	// 						role: 'cancel',
-	// 						handler: () => {
-	// 							//console.log('Không xóa');
-	// 						},
-	// 					},
-	// 					{
-	// 						text: 'Trả lại',
-	// 						cssClass: 'danger-btn',
-	// 						handler: () => {
-	// 							let publishEventCode = this.pageConfig.pageName;
-	// 							let apiPath = {
-	// 								method: 'POST',
-	// 								url: function () {
-	// 									return ApiSetting.apiDomain('SALE/Order/DisapproveOrders/');
-	// 								},
-	// 							};
-
-	// 							if (this.submitAttempt == false) {
-	// 								this.submitAttempt = true;
-
-	// 								let postDTO = { Ids: [] };
-	// 								postDTO.Ids = this.selectedItems.map((e) => e.Id);
-
-	// 								this.pageProvider.commonService
-	// 									.connect(apiPath.method, apiPath.url(), postDTO)
-	// 									.toPromise()
-	// 									.then((savedItem: any) => {
-	// 										if (publishEventCode) {
-	// 											this.env.publishEvent({
-	// 												Code: publishEventCode,
-	// 											});
-	// 										}
-	// 										this.env.showMessage('Saving completed!', 'success');
-	// 										this.submitAttempt = false;
-	// 									})
-	// 									.catch((err) => {
-	// 										this.submitAttempt = false;
-	// 										//console.log(err);
-	// 									});
-	// 							}
-	// 						},
-	// 					},
-	// 				],
-	// 			})
-	// 			.then((alert) => {
-	// 				alert.present();
-	// 			});
-	// 	}
-	// }
-
-	// cancel() {
-	// 	if (!this.pageConfig.canCancel) {
-	// 		return;
-	// 	}
-	// 	// !(i.IDStatus == 101 || i.IDStatus == 102 || i.IDStatus == 103 || i.IDStatus == 110)
-	// 	let itemsCanNotProcess = this.selectedItems.filter((i) => !(i.Status == 'New' || i.Status == 'Unapproved' || i.Status == 'Submitted' || i.Status == 'Redelivery'));
-	// 	if (itemsCanNotProcess.length == this.selectedItems.length) {
-	// 		this.env.showMessage('Your chosen invoice cannot be canceled. Please only select draft and waiting for approval invoices.', 'warning');
-	// 	} else {
-	// 		itemsCanNotProcess.forEach((i) => {
-	// 			i.checked = false;
-	// 		});
-	// 		//   i.IDStatus == 101 || i.IDStatus == 102 || i.IDStatus == 103 || i.IDStatus == 110
-	// 		this.selectedItems = this.selectedItems.filter((i) => i.Status == 'New' || i.Status == 'Unapproved' || i.Status == 'Submitted' || i.Status == 'Redelivery');
-
-	// 		this.alertCtrl
-	// 			.create({
-	// 				header: 'HỦY ' + this.selectedItems.length + ' đơn hàng',
-	// 				//subHeader: '---',
-	// 				message: 'Bạn có chắc muốn HỦY ' + this.selectedItems.length + ' đơn hàng đang chọn?',
-	// 				buttons: [
-	// 					{
-	// 						text: 'Không',
-	// 						role: 'cancel',
-	// 						handler: () => {
-	// 							//console.log('Không xóa');
-	// 						},
-	// 					},
-	// 					{
-	// 						text: 'Hủy',
-	// 						cssClass: 'danger-btn',
-	// 						handler: () => {
-	// 							let publishEventCode = this.pageConfig.pageName;
-	// 							let apiPath = {
-	// 								method: 'POST',
-	// 								url: function () {
-	// 									return ApiSetting.apiDomain('SALE/Order/CancelOrders/');
-	// 								},
-	// 							};
-
-	// 							if (this.submitAttempt == false) {
-	// 								this.submitAttempt = true;
-
-	// 								let postDTO = { Ids: [] };
-	// 								postDTO.Ids = this.selectedItems.map((e) => e.Id);
-
-	// 								this.pageProvider.commonService
-	// 									.connect(apiPath.method, apiPath.url(), postDTO)
-	// 									.toPromise()
-	// 									.then((savedItem: any) => {
-	// 										if (publishEventCode) {
-	// 											this.env.publishEvent({
-	// 												Code: publishEventCode,
-	// 											});
-	// 										}
-	// 										this.env.showMessage('Saving completed!', 'success');
-	// 										this.submitAttempt = false;
-	// 									})
-	// 									.catch((err) => {
-	// 										this.submitAttempt = false;
-	// 										//console.log(err);
-	// 									});
-	// 							}
-	// 						},
-	// 					},
-	// 				],
-	// 			})
-	// 			.then((alert) => {
-	// 				alert.present();
-	// 			});
-	// 	}
-	// }
 
 	delete() {
 		// !(i.IDStatus == 101 || i.IDStatus == 102)
@@ -571,19 +280,10 @@ export class SaleOrderPage extends PageBase {
 		};
 
 		let publishEventCode = this.pageConfig.pageName;
-		let apiPath = {
-			method: 'PUT',
-			url: function () {
-				return ApiSetting.apiDomain('SHIP/Shipment/QuickAddSO/');
-			},
-		};
-
 		if (this.submitAttempt == false) {
 			this.submitAttempt = true;
 
-			this.pageProvider.commonService
-				.connect(apiPath.method, apiPath.url(), shipment)
-				.toPromise()
+			this.shipmentService.quickAddSO(shipment)
 				.then((savedItem: any) => {
 					if (publishEventCode) {
 						this.env.publishEvent({ Code: publishEventCode });
@@ -810,14 +510,13 @@ export class SaleOrderPage extends PageBase {
 		}
 		this.submitAttempt = true;
 
-		this.pageProvider.commonService
-			.connect('GET', 'SALE/Order/MasanImport', {
+		this.pageProvider
+			.masanImport({
 				JobId: 1,
 				Kho: this.masanImportParam.wareHouse,
 				StartDate: this.masanImportParam.featureDate,
 				EndDate: this.masanImportParam.featureDate,
 			})
-			.toPromise()
 			.then((fileurl) => {
 				this.submitAttempt = false;
 				this.pageConfig.isShowSearch = true;
@@ -926,13 +625,8 @@ export class SaleOrderPage extends PageBase {
 		this.submitAttempt = true;
 
 		let wareHouse = this.masanImportParam.wareHouse;
-		this.pageProvider.apiPath.postImport.method = 'UPLOAD';
-		this.pageProvider.apiPath.postImport.url = function () {
-			return ApiSetting.apiDomain('SALE/Order/ImportFile?Kho=' + wareHouse);
-		};
-
 		this.pageProvider
-			.import(event.target.files[0])
+			.importMasanFile(event.target.files[0], wareHouse)
 			.then((response) => {
 				this.submitAttempt = false;
 				this.refresh();

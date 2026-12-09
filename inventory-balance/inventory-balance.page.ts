@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ModalController, NavController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { CommonService } from 'src/app/services/core/common.service';
+import { SALE_InventoryService } from '../.services/sale-inventory.service';
 import { ActivatedRoute } from '@angular/router';
 import { applyWarehouseNames, balanceRequestQuery, hasInStock, isOutOfStock, showsSearchSpinner, warehouseCatalogId, withDefaultInStock } from './inventory-balance.util';
 
@@ -17,7 +17,7 @@ export class InventoryBalancePage extends PageBase {
 	warehouseCatalog: any[] = [];
 
 	constructor(
-		public commonService: CommonService,
+		public saleInventoryService: SALE_InventoryService,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
 		public route: ActivatedRoute,
@@ -50,9 +50,8 @@ export class InventoryBalancePage extends PageBase {
 			...this.query,
 			Skip: event == 'search' ? 0 : this.items.length,
 		};
-		this.commonService
-			.connect('GET', 'SALE/Inventory/Balance', balanceRequestQuery(this.query))
-			.toPromise()
+		this.saleInventoryService
+			.balance(balanceRequestQuery(this.query))
 			.then((result: any) => {
 				const payload = result && !Array.isArray(result) ? result : { Items: result || [] };
 				const incoming = Array.isArray(payload.Warehouses) ? payload.Warehouses : [];

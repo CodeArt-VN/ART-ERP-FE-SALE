@@ -4,7 +4,6 @@ import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 import {
-	SALE_OrderProvider,
 	BRA_BranchProvider,
 	AC_ARInvoiceProvider,
 	CRM_ContactProvider,
@@ -18,8 +17,8 @@ import { CommonService } from 'src/app/services/core/common.service';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
+import { SALE_OrderService } from '../.services/sale-order.service';
 
 import { EInvoiceService } from 'src/app/services/custom/einvoice.service';
 import { applySearchedItems, sameItemId, seedLineItem, upsertSelectedItem } from './sale-order-line-item';
@@ -43,7 +42,7 @@ export class SaleOrderDetailPage extends PageBase {
 	disableCustomerChange = true;
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
 		public orderDetailProvider: SALE_OrderDetailProvider,
 		public branchProvider: BRA_BranchProvider,
 		public contactProvider: CRM_ContactProvider,
@@ -70,23 +69,6 @@ export class SaleOrderDetailPage extends PageBase {
 		this.item = {};
 		this.pageConfig.isDetailPage = true;
 		this.id = this.route.snapshot.paramMap.get('id');
-		Object.assign(pageProvider, {
-			importDetail(fileToUpload: File, id) {
-				const formData: FormData = new FormData();
-				formData.append('fileKey', fileToUpload, fileToUpload.name);
-				return new Promise((resolve, reject) => {
-					this.commonService
-						.connect('UPLOAD', ApiSetting.apiDomain('SALE/Order/ImportDetailFile/' + id), formData)
-						.toPromise()
-						.then((data) => {
-							resolve(data);
-						})
-						.catch((err) => {
-							reject(err);
-						});
-				});
-			},
-		});
 		this.formGroup = formBuilder.group({
 			Id: new FormControl({ value: '', disabled: true }),
 			RefID: new FormControl({ value: '', disabled: true }),
@@ -556,8 +538,8 @@ export class SaleOrderDetailPage extends PageBase {
 				distinctUntilChanged(),
 				tap(() => (this.itemListLoading = true)),
 				switchMap((term) =>
-					this.pageProvider.commonService
-						.connect('GET', 'SALE/Order/ItemSearch/', {
+					this.pageProvider
+						.itemSearch({
 							IDSO: this.item.Id,
 							Take: 20,
 							Skip: 0,
@@ -929,13 +911,6 @@ export class SaleOrderDetailPage extends PageBase {
 		if (this.submitAttempt) {
 			return;
 		}
-		this.pageProvider.apiPath.postItem.url = function () {
-			return ApiSetting.apiDomain('SALE/Order/Add');
-		};
-		this.pageProvider.apiPath.putItem.url = function (id) {
-			return ApiSetting.apiDomain('SALE/Order/Update/') + id;
-		};
-
 		if (
 			this.pageConfig.canEdit ||
 			((this.pageConfig.canChangeTypeOfReviewOrder || this.pageConfig.canChangeTypeOfReviewOrder || this.pageConfig.canUseDiscountFromSalesman) &&
@@ -1049,7 +1024,7 @@ export class SaleOrderDetailPage extends PageBase {
 			message: 'Please wait for a few moments',
 		});
 		await loading.present().then(() => {
-			this.pageProvider['importDetail'](event.target.files[0], this.id)
+			this.pageProvider.importDetail(event.target.files[0], this.id)
 				.then((resp: any) => {
 					this.refresh();
 					if (loading) loading.dismiss();

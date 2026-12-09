@@ -3,13 +3,14 @@ import { NavController, ModalController, LoadingController, AlertController } fr
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { SALE_OrderProvider, CRM_ContactProvider, SALE_OrderDetailProvider, WMS_ItemProvider, HRM_StaffProvider } from 'src/app/services/static/services.service';
+import { CRM_ContactProvider, WMS_ItemProvider, HRM_StaffProvider } from 'src/app/services/static/services.service';
+import { SALE_OrderService } from '../.services/sale-order.service';
+import { SALE_OrderDetailService } from '../.services/sale-order-detail.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 import { SaleOrderMobileAddContactModalPage } from '../sale-order-mobile-add-contact-modal/sale-order-mobile-add-contact-modal.page';
 
@@ -22,8 +23,8 @@ import { SaleOrderMobileAddContactModalPage } from '../sale-order-mobile-add-con
 export class SaleOrderMobileViewerPage extends PageBase {
 	statusList = [];
 	constructor(
-		public pageProvider: SALE_OrderProvider,
-		public orderDetailProvider: SALE_OrderDetailProvider,
+		public pageProvider: SALE_OrderService,
+		public orderDetailProvider: SALE_OrderDetailService,
 		public contactProvider: CRM_ContactProvider,
 		public itemProvider: WMS_ItemProvider,
 		public staffPovider: HRM_StaffProvider,
@@ -66,10 +67,7 @@ export class SaleOrderMobileViewerPage extends PageBase {
 			this.item.TotalAfterTaxText = lib.currencyFormat(this.item.TotalAfterTax);
 			this.item.OriginalTotalAfterTaxText = lib.currencyFormat(this.item.OriginalTotalAfterTax);
 
-			this.orderDetailProvider.apiPath.getList.url = function () {
-				return ApiSetting.apiDomain('SALE/OrderDetail/List');
-			};
-			this.orderDetailProvider.read({ IDOrder: this.id }).then((result: any) => {
+			this.orderDetailProvider.readListForOrder({ IDOrder: this.id }).then((result: any) => {
 				this.item.OrderLines = result.data;
 				this.item.OrderLines.forEach((line) => {
 					line._UoMPrice = line.UoMPrice;

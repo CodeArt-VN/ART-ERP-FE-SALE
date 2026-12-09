@@ -1,14 +1,19 @@
 import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { AC_ARInvoiceService } from 'src/app/pages/ACCOUNTANT/.services/ac-ar-invoice.service';
 import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { CRM_ContactProvider, SALE_OrderProvider, SALE_OrderDetailProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
+import {
+	CRM_ContactProvider,
+	SALE_OrderProvider,
+	SALE_OrderDetailProvider,
+	WMS_ItemProvider,
+} from 'src/app/services/static/services.service';
 import { FormBuilder } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 
 @Component({
 	selector: 'app-sale-order-merge-arinvoice-modal',
@@ -26,6 +31,7 @@ export class SaleOrderMergeARInvoiceModalPage extends PageBase {
 		public contactProvider: CRM_ContactProvider,
 		public OrderDetailProvider: SALE_OrderDetailProvider,
 		public itemProvider: WMS_ItemProvider,
+		public arInvoiceProvider: AC_ARInvoiceService,
 
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -190,12 +196,7 @@ export class SaleOrderMergeARInvoiceModalPage extends PageBase {
 
 	merge() {
 		let publishEventCode = this.pageConfig.pageName;
-		let apiPath = {
-			method: 'POST',
-			url: function () {
-				return ApiSetting.apiDomain('AC/ARInvoice/splitSOToARInvoices/');
-			},
-		};
+		
 
 		return new Promise((resolve, reject) => {
 			if (!this.item.Ids.length || !this.item.IDContact) {
@@ -221,9 +222,7 @@ export class SaleOrderMergeARInvoiceModalPage extends PageBase {
 
 				this.item.SplitedOrders[0].Remark = 'Merged from SO:' + this.item.Ids.toString();
 
-				this.pageProvider.commonService
-					.connect(apiPath.method, apiPath.url(), this.item)
-					.toPromise()
+				this.arInvoiceProvider.splitSOToARInvoicesLower(this.item)
 					.then((savedItem: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });

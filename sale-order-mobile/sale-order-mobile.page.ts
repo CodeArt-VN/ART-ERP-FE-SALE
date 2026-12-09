@@ -1,12 +1,12 @@
 import { Location } from '@angular/common';
+import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
 import { Component } from '@angular/core';
 import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
-import { SALE_OrderProvider } from 'src/app/services/static/services.service';
+
 import { PopoverPage } from '../../SYS/popover/popover.page';
 import { SaleOrderMergeModalPage } from '../sale-order-merge-modal/sale-order-merge-modal.page';
 import { SaleOrderSplitModalPage } from '../sale-order-split-modal/sale-order-split-modal.page';
@@ -32,7 +32,7 @@ export class SaleOrderMobilePage extends PageBase {
 	};
 
 	constructor(
-		public pageProvider: SALE_OrderProvider,
+		public pageProvider: SALE_OrderService,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
 		public alertCtrl: AlertController,
@@ -74,9 +74,7 @@ export class SaleOrderMobilePage extends PageBase {
 	}
 
 	useMobileListApi() {
-		this.pageProvider.apiPath.getList.url = function () {
-			return ApiSetting.apiDomain('SALE/Order/MobileList');
-		};
+		this.pageProvider.useMobileList();
 	}
 
 	enrichListItem(row: any) {
@@ -307,19 +305,12 @@ export class SaleOrderMobilePage extends PageBase {
 						cssClass: 'danger-btn',
 						handler: () => {
 							let publishEventCode = this.pageConfig.pageName;
-							let apiPath = {
-								method: 'POST',
-								url: function () {
-									return ApiSetting.apiDomain('SALE/Order/SubmitSalesmanOrdersForApproval/');
-								},
-							};
+							
 
 							if (this.submitAttempt == false) {
 								this.submitAttempt = true;
 
-								this.pageProvider.commonService
-									.connect(apiPath.method, apiPath.url(), null)
-									.toPromise()
+								this.pageProvider.submitSalesmanOrdersForApproval(null)
 									.then((savedItem: any) => {
 										if (publishEventCode) {
 											this.env.publishEvent({
