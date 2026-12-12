@@ -7,21 +7,22 @@
 	</ion-toolbar>
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme>
-	<ng-container *ngFor="let i of items; let j = index;">
-		<ion-item-divider *ngIf="myHeaderFn(i, j, items); let header"> {{ header }} </ion-item-divider>
-		<ion-item lines="none">
-			<ion-avatar slot="start">
-				<img src="http://placekitten.com/300/300" />
-			</ion-avatar>
-			<ion-label>
-				<h2>
-					{{'Dung' | translate}}
-					<div class="ion-float-right">
-						<ion-text>20 phút</ion-text>
-					</div>
-				</h2>
-				<p>{{'CASTER 3 - add 50 guests' | translate}}</p>
-			</ion-label>
-		</ion-item>
-	</ng-container>
+	@for (i of items; track i; let j = $index) { @if (myHeaderFn(i, j, items); as header) {
+	<ion-item-divider> {{ header }} </ion-item-divider>
+	}
+	<ion-item lines="none">
+		<ion-avatar slot="start">
+			<img src="http://placekitten.com/300/300" />
+		</ion-avatar>
+		<ion-label>
+			<h2>
+				{{'Dung' | translate}}
+				<div class="ion-float-right">
+					<ion-text>20 phút</ion-text>
+				</div>
+			</h2>
+			<p>{{'CASTER 3 - add 50 guests' | translate}}</p>
+		</ion-label>
+	</ion-item>
+	}
 </ion-content>

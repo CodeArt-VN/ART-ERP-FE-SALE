@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -22,6 +22,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-sale-quotation-detail',
 	templateUrl: './sale-quotation-detail.page.html',
 	styleUrls: ['./sale-quotation-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleQuotationDetailPage extends PageBase {
@@ -40,12 +41,12 @@ export class SaleQuotationDetailPage extends PageBase {
 			SortBy: ['Id_desc'],
 			Take: 20,
 			Skip: 0,
-			Keyword: term 
+			Keyword: term,
 		});
 	});
 
 	_staffDataSource = this.buildSelectDataSource((term) => {
-		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term  });
+		return this.staffProvider.search({ Take: 20, Skip: 0, Keyword: term });
 	});
 
 	constructor(
@@ -182,6 +183,7 @@ export class SaleQuotationDetailPage extends PageBase {
 	}
 
 	parseValidUntilDays(raw: any): number {
+		if (raw == null || raw === '') return 7;
 		const n = Number(raw);
 		return Number.isFinite(n) && n >= 0 ? n : 7;
 	}
@@ -228,7 +230,7 @@ export class SaleQuotationDetailPage extends PageBase {
 					SortBy: ['Id_desc'],
 					Take: 20,
 					Skip: 0,
-					Keyword: term
+					Keyword: term,
 				});
 			}),
 			_IDUoMDataSource: [selectedItem ? selectedItem.UoMs : []],
@@ -476,12 +478,7 @@ export class SaleQuotationDetailPage extends PageBase {
 		if (!this.pageConfig.ShowNewVersion || !this.item?.Id) return;
 		this.env
 			.showPrompt('Create a new draft version from this quotation?', null, 'New version', 'Create', 'Cancel')
-			.then(() =>
-				this.env.showLoading(
-					'Please wait for a few moments',
-					this.pageProvider.newVersion({ Ids: [this.item.Id] })
-				)
-			)
+			.then(() => this.env.showLoading('Please wait for a few moments', this.pageProvider.newVersion({ Ids: [this.item.Id] })))
 			.then((created: any) => {
 				this.env.showMessage('New version created', 'success');
 				const id = created?.Id || created?.id;
@@ -499,10 +496,7 @@ export class SaleQuotationDetailPage extends PageBase {
 		const until = new Date();
 		until.setDate(until.getDate() + days);
 		this.env
-			.showLoading(
-				'Please wait for a few moments',
-				this.pageProvider.extendValidUntil({ Id: this.item.Id, ValidUntilDate: until.toISOString() })
-			)
+			.showLoading('Please wait for a few moments', this.pageProvider.extendValidUntil({ Id: this.item.Id, ValidUntilDate: until.toISOString() }))
 			.then(() => {
 				this.env.showMessage('Validity extended', 'success');
 				this.refresh();

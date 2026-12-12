@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -18,6 +18,7 @@ import { SaleOrderMobileAddContactModalPage } from '../sale-order-mobile-add-con
 	selector: 'app-sale-order-mobile-viewer',
 	templateUrl: './sale-order-mobile-viewer.page.html',
 	styleUrls: ['./sale-order-mobile-viewer.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrderMobileViewerPage extends PageBase {
@@ -50,11 +51,14 @@ export class SaleOrderMobileViewerPage extends PageBase {
 	}
 
 	preLoadData(event) {
-		this.env.getStatus('SalesOrder').then((data: any) => {
-			this.statusList = data;
-		}).finally(() => {
-			super.preLoadData(event);
-		});
+		this.env
+			.getStatus('SalesOrder')
+			.then((data: any) => {
+				this.statusList = data;
+			})
+			.finally(() => {
+				super.preLoadData(event);
+			});
 	}
 
 	loadData(event) {

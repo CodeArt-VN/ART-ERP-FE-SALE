@@ -1,47 +1,39 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button
-			tollbarSelected
-			title="{{ 'Create A/R invoice' | translate }}"
-			*ngIf="pageConfig.ShowCopyToARInvoice && pageConfig.canAddARInvoice && selectedItems.length >= 1 && !query.IsDisabled"
-			(click)="createARInvoice()"
-		>
+		@if (pageConfig.ShowCopyToARInvoice && pageConfig.canAddARInvoice && selectedItems.length >= 1 && !query.IsDisabled) {
+		<ion-button tollbarSelected title="{{ 'Create A/R invoice' | translate }}" (click)="createARInvoice()">
 			<ion-icon color="success" slot="icon-only" name="receipt-outline"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="scrollx">
-	<ion-fab
-		*ngIf="pageConfig.isShowFeature"
-		style="height: 45px; z-index: 100"
-		[ngClass]="{withSearch: pageConfig.isShowSearch}"
-		class="feature"
-		vertical="top"
-		horizontal="end"
-		slot="fixed"
-	>
+	@if (pageConfig.isShowFeature) {
+	<ion-fab style="height: 45px; z-index: 100" [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature" vertical="top" horizontal="end" slot="fixed">
 		<ion-toolbar color="primary">
 			<ion-segment scrollable="true" (ionChange)="segmentView = $any($event.detail.value)" [value]="segmentView">
 				<ion-segment-button value="s1">
 					<ion-label>{{'Driver allocation' | translate}}</ion-label>
 				</ion-segment-button>
-				<ion-segment-button value="s2" *ngIf="canShowImportSaleOrders">
+				@if (canShowImportSaleOrders) {
+				<ion-segment-button value="s2">
 					<ion-label>{{'Import orders' | translate}}</ion-label>
 				</ion-segment-button>
+				}
 			</ion-segment>
 		</ion-toolbar>
 	</ion-fab>
-	<ion-fab *ngIf="pageConfig.isShowFeature" [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature" vertical="top" horizontal="end" slot="fixed">
+	} @if (pageConfig.isShowFeature) {
+	<ion-fab [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature" vertical="top" horizontal="end" slot="fixed">
 		<div class="ion-padding"></div>
-
-		<div *ngIf="segmentView=='s1'">
+		@if (segmentView=='s1') {
+		<div>
 			<div class="ion-padding">
 				<div class="c-control">
 					<label class="c-label" for="DeliveryDate">{{'Delivery date' | translate}}</label>
 					<input class="c-input" (change)="loadShipmentList()" id="DeliveryDate" type="date" [(ngModel)]="shipmentQuery.DeliveryDate" />
 				</div>
-
 				<div class="c-control">
 					<label class="c-label" for="IDVehicle">{{'License plate' | translate}}</label>
 					<ng-select
@@ -57,16 +49,17 @@
 						placeholder="{{'Search for license plate' | translate}}"
 					>
 						<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-							<div *ngIf="i">
+							@if (i) {
+							<div>
 								<div>
 									<span [ngOptionHighlight]="search">{{i.Name}}</span>
 								</div>
 							</div>
+							}
 						</ng-template>
 					</ng-select>
 				</div>
 			</div>
-
 			<ion-list-header lines="full">
 				<ion-label color="dark">{{'delivery list' | translate}}</ion-label>
 				<ion-button size="small" title="{{'Add shipment' | translate}}" (click)="nav('shipment/0','forward', {queryParams: {shipment: shipmentQuery}})">
@@ -74,7 +67,8 @@
 				</ion-button>
 			</ion-list-header>
 			<ion-list>
-				<ion-item lines="full" *ngFor="let i of shipmentList">
+				@for (i of shipmentList; track i) {
+				<ion-item lines="full">
 					<ion-label class="ion-text-wrap clickable" (click)="nav('shipment/'+i.Id,'forward')">
 						<ion-text>
 							<h3>{{i.ShipperName}}</h3>
@@ -85,23 +79,30 @@
 						</p>
 					</ion-label>
 					<ion-badge color="success" [ngClass]="{show: !selectedItems.length}" class="count" slot="end"
-						>{{i.OrderCount}}<ion-text color="danger" *ngIf="i.DebtCount">+{{i.DebtCount}}</ion-text> đơn</ion-badge
+						>{{i.OrderCount}}@if (i.DebtCount) {
+						<ion-text color="danger">+{{i.DebtCount}}</ion-text>
+						} đơn</ion-badge
 					>
-					<ion-button [disabled]="submitAttempt" color="primary" *ngIf="selectedItems.length" class="add" slot="end" (click)="addSOtoShipment(i)"
+					@if (selectedItems.length) {
+					<ion-button [disabled]="submitAttempt" color="primary" class="add" slot="end" (click)="addSOtoShipment(i)"
 						>+ {{selectedItems.length}} {{'Order' | translate}}</ion-button
 					>
+					}
 				</ion-item>
+				}
 			</ion-list>
-
-			<div class="ion-padding" *ngIf="!shipmentList.length">
+			@if (!shipmentList.length) {
+			<div class="ion-padding">
 				<ion-button (click)="nav('shipment/0','forward', {queryParams: {shipment: shipmentQuery}})" expand="block" shape="round" [disabled]="submitAttempt">
 					{{'Add shipment' | translate}}
 				</ion-button>
 			</div>
+			}
 		</div>
-
-		<div *ngIf="canShowImportSaleOrders && segmentView=='s2'">
-			<div *ngIf="canShowImportMasan">
+		} @if (canShowImportSaleOrders && segmentView=='s2') {
+		<div>
+			@if (canShowImportMasan) {
+			<div>
 				<ion-list-header lines="full">
 					<ion-label color="dark">{{'Import from Masan' | translate}}</ion-label>
 				</ion-list-header>
@@ -110,7 +111,6 @@
 						<label class="c-label" for="featureDate">{{'Order created date' | translate}}</label>
 						<input class="c-input" [(ngModel)]="masanImportParam.featureDate" id="featureDate" type="date" />
 					</div>
-
 					<div class="c-control">
 						<label class="c-label" for="kho">{{'Warehouse' | translate}}</label>
 						<select id="kho" [(ngModel)]="masanImportParam.wareHouse" class="c-input c-dropdown">
@@ -118,23 +118,17 @@
 							<option value="KF1652">{{'xuan-loc' | translate}}</option>
 						</select>
 					</div>
-
 					<div class="c-control">
-						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="masanImport()">
-							{{'Import' | translate}}
-						</ion-button>
+						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="masanImport()"> {{'Import' | translate}} </ion-button>
 					</div>
-
 					<div class="c-control">
-						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="onClickImport()">
-							{{'Import file' | translate}}
-						</ion-button>
+						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="onClickImport()"> {{'Import file' | translate}} </ion-button>
 						<input class="hide-all" #importfile2 type="file" accept=".xlsx" (change)="import2($event)" />
 					</div>
 				</div>
 			</div>
-
-			<div *ngIf="canShowImportNestle">
+			} @if (canShowImportNestle) {
+			<div>
 				<ion-list-header lines="full">
 					<ion-label color="dark">{{'Import from Nestle' | translate}}</ion-label>
 				</ion-list-header>
@@ -163,16 +157,16 @@
 						<input class="c-input" [(ngModel)]="nestleImportParam.orderDateTo" id="nestleOrderDateTo" type="date" />
 					</div>
 					<div class="c-control">
-						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="nestleImport()">
-							{{'Import' | translate}}
-						</ion-button>
+						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="nestleImport()"> {{'Import' | translate}} </ion-button>
 					</div>
 				</div>
 			</div>
+			}
 		</div>
-
+		}
 		<div class="ion-padding ion-margin"></div>
 	</ion-fab>
+	}
 	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
 
 	<div class="safe-max-width">
@@ -192,7 +186,9 @@
 			<datatable-column [checkbox]="true"></datatable-column>
 			<datatable-column class="col-id" name="#" property="Id">
 				<ng-template let-i="row" datatable-cell-template>
-					<span class="spacing" *ngFor="let l of i._levels"></span>
+					@for (l of i._levels; track l) {
+					<span class="spacing"></span>
+					}
 					<ion-icon
 						(click)="toggleRow(i, $event);"
 						class="min-btn clickable"
@@ -209,41 +205,46 @@
 						<span title="{{'View order details' | translate}}"
 							>{{i._Customer?.Name}}
 							<a
-								[href]="'#/'+'business-partner/'+i._Customer?.Id"
-								(click)="nav('business-partner/'+i._Customer?.Id,'forward')"
+								[href]="'#/'+'business-partner/'+$safeNavigationMigration(i._Customer?.Id)"
+								(click)="nav('business-partner/'+$safeNavigationMigration(i._Customer?.Id),'forward')"
 								title="{{'View customers information' | translate}}"
 							>
 								<ion-icon name="open-outline"></ion-icon>
 							</a>
-							<small class="taxid" *ngIf="i._Customer?.TaxCode"> {{i._Customer?.TaxCode}} </small>
+							@if (i._Customer?.TaxCode) {
+							<small class="taxid"> {{i._Customer?.TaxCode}} </small>
+							}
 						</span>
-						<div *ngIf="i.Remark">
+						@if (i.Remark) {
+						<div>
 							<ion-text color="warning">
 								<i [innerHtml]="i.Remark"></i>
 							</ion-text>
 						</div>
+						}
 					</div>
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-code" name="Invoice No." property="_Invoices">
 				<ng-template let-i="row" datatable-cell-template>
-					<ng-container *ngFor="let invoice of i._Invoices; let isLast = last">
-						<span *ngIf="invoice.InvoiceNo">
-							<a [href]="'https://tchd.ehoadon.vn/Lookup?InvoiceGUID='+invoice.InvoiceGUID+''" target="_blank" title="{{'Search e-invoice' | translate}}">
-								<i class="show-small-inline">{{'einvoice:' | translate}} </i>
-								{{invoice.InvoiceForm}}{{invoice.InvoiceSerial}}-{{invoice.InvoiceNo}}
-							</a>
-						</span>
-						<span *ngIf="!isLast">, </span>
-					</ng-container>
+					@for (invoice of i._Invoices; track invoice; let isLast = $last) { @if (invoice.InvoiceNo) {
+					<span>
+						<a [href]="'https://tchd.ehoadon.vn/Lookup?InvoiceGUID='+invoice.InvoiceGUID+''" target="_blank" title="{{'Search e-invoice' | translate}}">
+							<i class="show-small-inline">{{'einvoice:' | translate}} </i>
+							{{invoice.InvoiceForm}}{{invoice.InvoiceSerial}}-{{invoice.InvoiceNo}}
+						</a>
+					</span>
+					} @if (!isLast) {
+					<span>, </span>
+					} }
 				</ng-template>
 			</datatable-column>
 
 			<datatable-column class="col-id" name="SO Id" property="Id">
 				<ng-template let-i="row" datatable-cell-template>
-					<a *ngIf="i.Id" [routerLink]="['/sale-order-mobile/viewer/'+i.Id]" class="col-id cell"
-						><span class="show-small-inline">{{'SO:' | translate}} </span> {{i.Id}}</a
-					>
+					@if (i.Id) {
+					<a [routerLink]="['/sale-order-mobile/viewer/'+i.Id]" class="col-id cell"><span class="show-small-inline">{{'SO:' | translate}} </span> {{i.Id}}</a>
+					}
 				</ng-template>
 			</datatable-column>
 
@@ -251,7 +252,7 @@
 			<datatable-column class="col-number bold" format="1.0-0" name="Total" property="CalcTotalOriginal"></datatable-column>
 			<datatable-column class="col-status" name="Status" property="Status" filterControlType="ng-select" [filterDataSource]="statusList">
 				<ng-template let-i="row" datatable-cell-template>
-					<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-badge>
+					<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)"> {{i._Status?.Name}} </ion-badge>
 				</ng-template>
 			</datatable-column>
 		</app-data-table>

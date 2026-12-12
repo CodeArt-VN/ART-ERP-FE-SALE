@@ -1,15 +1,12 @@
 import { SHIP_ShipmentService } from 'src/app/pages/SHIP/.services/shipment.service';
 import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { lib } from 'src/app/services/static/global-functions';
-import {
-	AC_ARInvoiceProvider,
-	SHIP_VehicleProvider,
-} from 'src/app/services/static/services.service';
+import { AC_ARInvoiceProvider, SHIP_VehicleProvider } from 'src/app/services/static/services.service';
 import { SaleOrderARInvoiceModalPage } from '../sale-order-create-arinvoice-modal/sale-order-create-arinvoice-modal.page';
 import { SaleOrderMergeARInvoiceModalPage } from '../sale-order-merge-arinvoice-modal/sale-order-merge-arinvoice-modal.page';
 import { SaleOrderMergeModalPage } from '../sale-order-merge-modal/sale-order-merge-modal.page';
@@ -22,6 +19,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-sale-order',
 	templateUrl: 'sale-order.page.html',
 	styleUrls: ['sale-order.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrderPage extends PageBase {
@@ -222,7 +220,6 @@ export class SaleOrderPage extends PageBase {
 		this.refresh();
 	}
 
-
 	delete() {
 		// !(i.IDStatus == 101 || i.IDStatus == 102)
 		let itemsCanNotDelete = this.selectedItems.filter((i) => !(i.Status == 'New' || i.Status == 'Unapproved'));
@@ -283,7 +280,8 @@ export class SaleOrderPage extends PageBase {
 		if (this.submitAttempt == false) {
 			this.submitAttempt = true;
 
-			this.shipmentService.quickAddSO(shipment)
+			this.shipmentService
+				.quickAddSO(shipment)
 				.then((savedItem: any) => {
 					if (publishEventCode) {
 						this.env.publishEvent({ Code: publishEventCode });
@@ -597,13 +595,7 @@ export class SaleOrderPage extends PageBase {
 			if (!resp.ok) {
 				throw new Error(`Webhook failed with status ${resp.status}`);
 			}
-			this.env.showMessage(
-				'This process may take a few minutes. Please wait for the email notification when it is completed.',
-				'success',
-				null,
-				0,
-				true
-			);
+			this.env.showMessage('This process may take a few minutes. Please wait for the email notification when it is completed.', 'success', null, 0, true);
 		} catch (err) {
 			this.env.showMessage('Import error, please check again', 'danger');
 		} finally {

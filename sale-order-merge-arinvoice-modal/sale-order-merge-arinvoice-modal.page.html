@@ -9,8 +9,8 @@
 			</ion-segment-button>
 
 			<!-- <ion-segment-button [value]="idx" *ngFor="let o of item.SplitedInvoices; let idx = index;">
-                <ion-label>#{{idx+1}}</ion-label>
-            </ion-segment-button> -->
+      <ion-label>#{{idx+1}}</ion-label>
+    </ion-segment-button> -->
 		</ion-segment>
 
 		<ion-buttons slot="primary">
@@ -32,13 +32,13 @@
 </ion-header>
 <ion-content appScrollbarTheme class="ion-padding" [fullscreen]="true">
 	<div id="order-detail-page" style="position: absolute"></div>
-	<div class="main-view" *ngIf="segmentView == 's1'">
+	@if (segmentView == 's1') {
+	<div class="main-view">
 		<ion-grid fixed style="max-width: 500px">
 			<ion-row class="hr-group">
 				<ion-col size="12">
 					<div class="c-control">
 						<label class="c-label" for="IDContact"> {{'Customer' | translate}} </label>
-
 						<ng-select
 							[(ngModel)]="item.IDContact"
 							appendTo="#order-detail-page"
@@ -55,18 +55,24 @@
 							placeholder="{{'Search for name, code or phone number' | translate}}"
 						>
 							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
+								@if (i) {
+								<div>
 									<div>
 										<span>{{i.Name}}</span>
-										<span *ngIf="i.WorkPhone">
+										@if (i.WorkPhone) {
+										<span>
 											|
 											<small> <b>{{i.WorkPhone}}</b></small></span
 										>
+										}
 									</div>
 									<small
-										>#<b><span class="important">{{i.Id}} - {{i.Code}}</span></b> <span *ngIf="i.AddressLine1"> | {{i.AddressLine1}}</span></small
+										>#<b><span class="important">{{i.Id}} - {{i.Code}}</span></b> @if (i.AddressLine1) {
+										<span> | {{i.AddressLine1}}</span>
+										}</small
 									>
 								</div>
+								}
 							</ng-template>
 						</ng-select>
 					</div>
@@ -74,14 +80,15 @@
 			</ion-row>
 		</ion-grid>
 	</div>
-
-	<div class="main-view" *ngIf="segmentView != 's1'">
+	} @if (segmentView != 's1') {
+	<div class="main-view">
 		<div class="row-full shadow full-screen">
 			<div style="min-height: calc(90vh - 150px)">
 				<div class="table-contain">
 					<section class="table">
 						<ng-container>
-							<div class="row" *ngFor="let i of items; let idx = index;">
+							@for (i of items; track i; let idx = $index) {
+							<div class="row">
 								<!-- <div class="col-id cell">{{idx+1}}</div> -->
 								<div class="col-name cell">
 									<div style="min-width: 100%; max-width: 100%">
@@ -101,7 +108,8 @@
 												placeholder="{{'Search for name or product code' | translate}}"
 											>
 												<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-													<div *ngIf="i">
+													@if (i) {
+													<div>
 														<div>
 															<span>{{i.Name}}</span>
 														</div>
@@ -109,27 +117,31 @@
 															>#<b><span class="important">{{i.Id}} - {{i.Code}}</span></b></small
 														>
 													</div>
+													}
 												</ng-template>
 											</ng-select>
 										</div>
-
 										<table style="max-width: 100%; min-width: 100%">
-											<tr *ngIf="i._itemData">
+											@if (i._itemData) {
+											<tr>
 												<td class="label">{{'Unit' | translate}}</td>
-												<td class="UoM col-total c-control" *ngFor="let o of i.splitDetail; let jdx = index;">
+												@for (o of i.splitDetail; track o; let jdx = $index) {
+												<td class="UoM col-total c-control">
 													<span class="c-input c-dropdown">{{o.UoMName}}</span>
-
 													<!-- <select [disabled]="true" class="c-input c-dropdown"
-                                                        [(ngModel)]="o.IDUoM">
-                                                        <option disabled value="" selected>{{o.UoMName}}</option>
-                                                        <option [disabled]="t.Flag" *ngFor="let t of i._itemData.UoMs"
-                                                            [value]="t.Id">{{t.Name}}</option>
-                                                    </select> -->
+                                        [(ngModel)]="o.IDUoM">
+                                        <option disabled value="" selected>{{o.UoMName}}</option>
+                                        <option [disabled]="t.Flag" *ngFor="let t of i._itemData.UoMs"
+                                        [value]="t.Id">{{t.Name}}</option>
+                                      </select> -->
 												</td>
+												}
 											</tr>
-											<tr *ngIf="i._itemData && i.IDUoM">
+											} @if (i._itemData && i.IDUoM) {
+											<tr>
 												<td class="label">{{'Quantity' | translate}}</td>
-												<td *ngFor="let o of i.splitDetail; let jdx = index;">
+												@for (o of i.splitDetail; track o; let jdx = $index) {
+												<td>
 													<input
 														type="tel"
 														(focus)="$event.target.select()"
@@ -139,20 +151,24 @@
 														[max]="999"
 														thousandSeparator=","
 														[(ngModel)]="o.Quantity"
-														onkeydown="return event.keyCode !== 190"
+														onkeydown="return event.keyCode !== 190;"
 													/>
 												</td>
+												}
 											</tr>
+											}
 										</table>
 									</div>
 								</div>
 							</div>
+							}
 						</ng-container>
 					</section>
 				</div>
 			</div>
 		</div>
 	</div>
+	}
 </ion-content>
 <ion-footer [translucent]="true" collapse="fade">
 	<ion-toolbar>
@@ -160,7 +176,9 @@
 
 		<div slot="end">
 			<ion-button fill="outline" color="warning" (click)="closeModal()"> {{'Cancel' | translate}} </ion-button>
-			<ion-button *ngIf="segmentView != 's1'" [strong]="true" [disabled]="submitAttempt" (click)="merge()"> {{'Create Invoice' | translate}} </ion-button>
+			@if (segmentView != 's1') {
+			<ion-button [strong]="true" [disabled]="submitAttempt" (click)="merge()"> {{'Create Invoice' | translate}} </ion-button>
+			}
 		</div>
 	</ion-toolbar>
 </ion-footer>

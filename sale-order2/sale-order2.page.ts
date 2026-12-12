@@ -1,6 +1,6 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { lib } from 'src/app/services/static/global-functions';
@@ -20,6 +20,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-sale-order2',
 	templateUrl: 'sale-order2.page.html',
 	styleUrls: ['sale-order2.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrder2Page extends PageBase {
@@ -84,11 +85,10 @@ export class SaleOrder2Page extends PageBase {
 					if (Math.abs(mins) < 600) {
 						return null;
 					}
-					return  lib.dateFormat(record.OrderDate, 'yyyy-mm-dd') ;
+					return lib.dateFormat(record.OrderDate, 'yyyy-mm-dd');
 				},
 			},
 		];
-
 	}
 
 	events(e) {
@@ -101,15 +101,14 @@ export class SaleOrder2Page extends PageBase {
 	preLoadData(event) {
 		this.query.IDOwner = this.pageConfig.canViewAllData ? 'all' : this.env.user.StaffID;
 		this.query.IDParent = null;
-		this.query.Type = "POSOrder";
+		this.query.Type = 'POSOrder';
 		let sysConfigQuery = ['SOUsedApprovalModule', 'IsShowExpectedDeliveryDate'];
 
 		let sorted: SortConfig[] = [
-					{ Dimension: 'OrderDate', Order: 'DESC' },
-					{ Dimension: 'Id', Order: 'DESC' },
-				];
+			{ Dimension: 'OrderDate', Order: 'DESC' },
+			{ Dimension: 'Id', Order: 'DESC' },
+		];
 		this.pageConfig.sort = sorted;
-		
 
 		Promise.all([
 			this.sysConfigService.getConfig(
@@ -118,7 +117,7 @@ export class SaleOrder2Page extends PageBase {
 				{},
 				true
 			),
-			this.env.getStatus('POSOrder')
+			this.env.getStatus('POSOrder'),
 		]).then((values: any) => {
 			this.applyImportSaleOrderConfig(values[0]);
 			if (this.pageConfig.SOUsedApprovalModule) {
@@ -595,13 +594,7 @@ export class SaleOrder2Page extends PageBase {
 			if (!resp.ok) {
 				throw new Error(`Webhook failed with status ${resp.status}`);
 			}
-			this.env.showMessage(
-				'This process may take a few minutes. Please wait for the email notification when it is completed.',
-				'success',
-				null,
-				0,
-				true
-			);
+			this.env.showMessage('This process may take a few minutes. Please wait for the email notification when it is completed.', 'success', null, 0, true);
 		} catch (err) {
 			this.env.showMessage('Import error, please check again', 'danger');
 		} finally {

@@ -1,15 +1,9 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	BRA_BranchProvider,
-	CRM_ContactProvider,
-	SALE_OrderDetailProvider,
-	WMS_ItemProvider,
-	HRM_StaffProvider,
-} from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, CRM_ContactProvider, SALE_OrderDetailProvider, WMS_ItemProvider, HRM_StaffProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { NgSelectConfig } from '@ng-select/ng-select';
@@ -24,6 +18,7 @@ import { TranslateService } from '@ngx-translate/core';
 	selector: 'app-sale-order-mobile-detail',
 	templateUrl: './sale-order-mobile-detail.page.html',
 	styleUrls: ['./sale-order-mobile-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrderMobileDetailPage extends PageBase {
@@ -137,7 +132,7 @@ export class SaleOrderMobileDetailPage extends PageBase {
 			Debt: [''],
 			IsDebt: [''],
 			IsPaymentReceived: [''],
-			IDTaxInfo:[''],
+			IDTaxInfo: [''],
 			TaxCode: [null],
 			InvoiceNumber: [''],
 			InvoicDate: [''],
@@ -398,30 +393,29 @@ export class SaleOrderMobileDetailPage extends PageBase {
 		if (i?.TaxAddresses) {
 			this.TaxCodeDataSource = i.TaxAddresses;
 		}
-		if(i?.TaxAddresses?.length)
-		{
+		if (i?.TaxAddresses?.length) {
 			this.TaxCodeDataSource.unshift({
-			CompanyName: '----------',
-			_label: '----------',
-			disabled: true
-		});
+				CompanyName: '----------',
+				_label: '----------',
+				disabled: true,
+			});
 		}
 		// Add option for default tax info (null) - only if customer has tax addresses
 		if (i?.TaxAddresses?.length > 0) {
 			this.TaxCodeDataSource.unshift({
 				Id: null,
 				CompanyName: 'Default tax info',
-				_label: 'Default tax info'
+				_label: 'Default tax info',
 			});
 		}
 		// Add option for walk-in customer (-1) - always available
 		this.TaxCodeDataSource.unshift({
 			Id: -1,
 			CompanyName: 'Walk-in customer',
-			_label: 'Walk-in customer'
+			_label: 'Walk-in customer',
 		});
 		// Set _label for all items in datasource
-		this.TaxCodeDataSource.forEach(item => {
+		this.TaxCodeDataSource.forEach((item) => {
 			if (!item._label) {
 				item._label = item.CompanyName || item.Name;
 			}
@@ -442,7 +436,7 @@ export class SaleOrderMobileDetailPage extends PageBase {
 				this.contactSearch();
 			}
 
-			const selectedDefault =  this.TaxCodeDataSource.find(d => d.IsDefault);
+			const selectedDefault = this.TaxCodeDataSource.find((d) => d.IsDefault);
 			if (selectedDefault) {
 				this.item.TaxCode = selectedDefault.TaxCode;
 				this.formGroup.controls.TaxCode.setValue(selectedDefault.TaxCode);

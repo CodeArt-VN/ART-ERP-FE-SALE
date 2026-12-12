@@ -63,7 +63,7 @@ describe('SaleQuotationDetailPage ValidUntil defaults', () => {
 	it('applyCreateQueryDefaults reads IDOpportunity from query on create', () => {
 		const page = Object.create(SaleQuotationDetailPage.prototype) as SaleQuotationDetailPage;
 		page.id = 0;
-		page.DefaultItem = { Id: 0, IsDisabled: false };
+		page.DefaultItem = { Id: 0, IsDisabled: false } as any;
 		const dirty: string[] = [];
 		page.formGroup = {
 			patchValue: () => {},
@@ -86,7 +86,7 @@ describe('SaleQuotationDetailPage ValidUntil defaults', () => {
 		expect(page.item.IDOpportunity).toBe(42);
 		expect(page.item.IDBusinessPartner).toBe(7);
 		expect(page.item.Name).toBe('Quotation - Event');
-		expect(page.DefaultItem.IDOpportunity).toBe(42);
+		expect((page.DefaultItem as any).IDOpportunity).toBe(42);
 		expect(dirty).toContain('IDOpportunity');
 	});
 

@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -27,6 +27,7 @@ import { applySearchedItems, sameItemId, seedLineItem, upsertSelectedItem } from
 	selector: 'app-sale-order-detail',
 	templateUrl: './sale-order-detail.page.html',
 	styleUrls: ['./sale-order-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrderDetailPage extends PageBase {
@@ -405,7 +406,7 @@ export class SaleOrderDetailPage extends PageBase {
 					Take: 20,
 					Skip: 0,
 					SkipMCP: true,
-					Keyword:  this.item.IDContact,
+					Keyword: this.item.IDContact,
 				})
 				.subscribe((data: any) => {
 					this.contactListSelected.push(this.item._Customer);
@@ -461,7 +462,7 @@ export class SaleOrderDetailPage extends PageBase {
 			_label: 'Walk-in customer',
 		});
 		// Set _label for all items in datasource
-		this.TaxCodeDataSource.forEach(item => {
+		this.TaxCodeDataSource.forEach((item) => {
 			if (!item._label) {
 				item._label = item.CompanyName || item.Name;
 			}
@@ -1024,7 +1025,8 @@ export class SaleOrderDetailPage extends PageBase {
 			message: 'Please wait for a few moments',
 		});
 		await loading.present().then(() => {
-			this.pageProvider.importDetail(event.target.files[0], this.id)
+			this.pageProvider
+				.importDetail(event.target.files[0], this.id)
 				.then((resp: any) => {
 					this.refresh();
 					if (loading) loading.dismiss();

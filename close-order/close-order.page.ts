@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -14,6 +14,7 @@ import { environment } from 'src/environments/environment';
 	selector: 'app-close-order',
 	templateUrl: './close-order.page.html',
 	styleUrls: ['./close-order.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class CloseOrderPage extends PageBase {
@@ -305,7 +306,7 @@ export class CloseOrderPage extends PageBase {
 
 	toggleAllShippedQty() {
 		let groups = <FormArray>this.formGroup.controls.OrderLines;
-		groups.controls.forEach((group: FormGroup) => {
+		groups.controls.forEach((group: any) => {
 			if (this.item._IsShippedAll) {
 				group.controls.ShippedQuantity.setValue(0);
 				group.controls.ShippedQuantity.markAsDirty();
@@ -334,11 +335,9 @@ export class CloseOrderPage extends PageBase {
 			if (Array.isArray(obj[key])) for (let sobj of obj[key]) this.removeTempProperties(sobj);
 		}
 	}
-	
-	
-	
+
 	isClosed = false;
-	async saveChange( publishEventCode = this.pageConfig.pageName) {
+	async saveChange(publishEventCode = this.pageConfig.pageName) {
 		const form = this.formGroup;
 		this.formGroup.updateValueAndValidity();
 		if (!form.valid) {
@@ -366,7 +365,11 @@ export class CloseOrderPage extends PageBase {
 
 	async closeOrder() {
 		this.env
-			.showPrompt('After finalizing the party and issuing the invoice, you are not able to change. Do you confirm to continue finalizing the party?', this.item.Name, 'Finalize banquet')
+			.showPrompt(
+				'After finalizing the party and issuing the invoice, you are not able to change. Do you confirm to continue finalizing the party?',
+				this.item.Name,
+				'Finalize banquet'
+			)
 			.then((_) => {
 				this.isClosed = true;
 				this.saveChange();

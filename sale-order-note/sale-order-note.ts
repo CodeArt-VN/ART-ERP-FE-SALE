@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, CRM_ContactProvider, SALE_OrderDetailProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
@@ -14,6 +14,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-sale-order-note',
 	templateUrl: 'sale-order-note.page.html',
 	styleUrls: ['sale-order-note.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrderNotePage extends PageBase {
@@ -48,19 +49,18 @@ export class SaleOrderNotePage extends PageBase {
 	isShowPackingUoM = true;
 
 	preLoadData(event) {
-		Promise.all([
-			this.env.getStatus('SalesOrder'),
-			this.sysConfigService.getConfig(this.env.selectedBranch, ['SOIsRemoveItemsWithZeroPriceOnOrderNote']),
-		]).then((values: any) => {
-			this.statusList = values[0];
-			if(values[1]){
-				this.pageConfig = {
-					...this.pageConfig,
-					...values[1]
-				};
+		Promise.all([this.env.getStatus('SalesOrder'), this.sysConfigService.getConfig(this.env.selectedBranch, ['SOIsRemoveItemsWithZeroPriceOnOrderNote'])]).then(
+			(values: any) => {
+				this.statusList = values[0];
+				if (values[1]) {
+					this.pageConfig = {
+						...this.pageConfig,
+						...values[1],
+					};
+				}
+				super.preLoadData(event);
 			}
-			super.preLoadData(event);
-		});
+		);
 	}
 
 	loadedData(event) {
@@ -362,14 +362,16 @@ export class SaleOrderNotePage extends PageBase {
 			let data: printData = {
 				content: content.outerHTML,
 				type: 'html',
-				options: [{
-					// tray: '1',
-					jobName: `PrintJob_${new Date().toISOString()}.pdf`,
-					copies: 2,
-					//orientation: 'landscape',
-					duplex: 'duplex',
-					autoStyle: content,
-				}],
+				options: [
+					{
+						// tray: '1',
+						jobName: `PrintJob_${new Date().toISOString()}.pdf`,
+						copies: 2,
+						//orientation: 'landscape',
+						duplex: 'duplex',
+						autoStyle: content,
+					},
+				],
 			};
 			this.printingService.print([data]);
 		}

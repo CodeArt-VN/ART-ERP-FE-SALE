@@ -1,12 +1,10 @@
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	CRM_ContactProvider,
-} from 'src/app/services/static/services.service';
+import { CRM_ContactProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
@@ -17,6 +15,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-sale-order-merge-modal',
 	templateUrl: './sale-order-merge-modal.page.html',
 	styleUrls: ['./sale-order-merge-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrderMergeModalPage extends PageBase {
@@ -112,7 +111,7 @@ export class SaleOrderMergeModalPage extends PageBase {
 							Take: 20,
 							Skip: 0,
 							SkipMCP: true,
-							Keyword: term ? term :  this.item.IDContact,
+							Keyword: term ? term : this.item.IDContact,
 						})
 						.pipe(
 							catchError(() => of([])), // empty list on error
@@ -125,7 +124,6 @@ export class SaleOrderMergeModalPage extends PageBase {
 
 	mergeSaleOrders() {
 		let publishEventCode = this.pageConfig.pageName;
-		
 
 		return new Promise((resolve, reject) => {
 			if (!this.item.Ids.length || !this.item.IDContact) {
@@ -136,7 +134,8 @@ export class SaleOrderMergeModalPage extends PageBase {
 				if (!this.item.IDBranch) {
 					this.item.IDBranch = this.env.selectedBranch;
 				}
-				this.pageProvider.mergeOrders(this.item)
+				this.pageProvider
+					.mergeOrders(this.item)
 					.then((savedItem: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });

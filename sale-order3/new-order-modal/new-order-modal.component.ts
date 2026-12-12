@@ -1,5 +1,5 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { Subject, of, timer } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { SALE_OrderService } from '../../.services/sale-order.service';
@@ -23,6 +23,7 @@ import {
 	selector: 'app-sale-order3-new-order-modal',
 	templateUrl: './new-order-modal.component.html',
 	styleUrls: ['./new-order-modal.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrder3NewOrderModalComponent implements OnInit, OnDestroy {
@@ -185,9 +186,7 @@ export class SaleOrder3NewOrderModalComponent implements OnInit, OnDestroy {
 					this.env.showMessage('Data loaded', 'success', null, 1200);
 				} else {
 					this.env.showMessage(
-						this.fullRows.length
-							? 'No internet connection. Keeping current data.'
-							: 'Cannot connect to server.',
+						this.fullRows.length ? 'No internet connection. Keeping current data.' : 'Cannot connect to server.',
 						this.fullRows.length ? 'warning' : 'danger'
 					);
 				}
