@@ -183,6 +183,7 @@ export class SaleQuotationDetailPage extends PageBase {
 	}
 
 	parseValidUntilDays(raw: any): number {
+		if (raw == null || raw === '') return 7;
 		const n = Number(raw);
 		return Number.isFinite(n) && n >= 0 ? n : 7;
 	}
