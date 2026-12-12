@@ -12,30 +12,30 @@
 		[ShowAdd]="false"
 		[ShowSearch]="true"
 	>
-	<ion-button
-			title="{{ 'Submit' | translate }}"
-			*ngIf="pageConfig.canSubmit && !query.IsDisabled"
-			(click)="submitForApproval()"
-		>
+		@if (pageConfig.canSubmit && !query.IsDisabled) {
+		<ion-button title="{{ 'Submit' | translate }}" (click)="submitForApproval()">
 			<ion-icon color="success" slot="icon-only" name="send-outline"></ion-icon>
 		</ion-button>
+		}
 		<ion-button outline="true" color="primary" (click)="presentPopover($event)" title="{{ 'Open filter' | translate }}">
 			<ion-icon name="calendar-outline"></ion-icon>
 			<ion-label color="medium">{{ query.OrderDate }}</ion-label>
 		</ion-button>
 	</app-toolbar>
 
-	<ion-toolbar *ngIf="pageConfig.isShowSearch" class="no-padding">
+	@if (pageConfig.isShowSearch) {
+	<ion-toolbar class="no-padding">
 		<ion-buttons slot="primary">
 			<ion-button (click)="scanQRCode()">
 				<ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
 			</ion-button>
 		</ion-buttons>
 		<!-- <span class="header-icon ">
-			<ion-icon name="qr-code-outline"></ion-icon>
-		</span> -->
+      <ion-icon name="qr-code-outline"></ion-icon>
+    </span> -->
 		<ion-searchbar [(ngModel)]="query.CustomerName" (ionChange)="search($event)" placeholder="{{'Search order' | translate}}"></ion-searchbar>
 	</ion-toolbar>
+	}
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="header-table">
@@ -45,35 +45,41 @@
 
 	<app-page-message [itemsLength]="items.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 
-	<div *ngIf="this.query.Status != ['New','Unapproved','Submitted','Approved','Redelivery'] || query.OrderDateFrom" style="margin: 20px auto 5px auto; text-align: center">
-		<ion-chip [color]="selectedStatus?.Color" (click)="resetQuery()">
+	@if (this.query.Status != ['New','Unapproved','Submitted','Approved','Redelivery'] || query.OrderDateFrom) {
+	<div style="margin: 20px auto 5px auto; text-align: center">
+		<ion-chip [color]="$safeNavigationMigration(selectedStatus?.Color)" (click)="resetQuery()">
 			<ion-label
-				>{{selectedStatus?.Name}}
-				<small *ngIf="query.OrderDateFrom && query.OrderDateTo"> {{query.OrderDateFrom | date:'dd/MM/yy'}} - {{query.OrderDateTo | date:'dd/MM/yy'}}</small>
+				>{{selectedStatus?.Name}} @if (query.OrderDateFrom && query.OrderDateTo) {
+				<small> {{query.OrderDateFrom | date:'dd/MM/yy'}} - {{query.OrderDateTo | date:'dd/MM/yy'}}</small>
+				}
 			</ion-label>
 			<ion-icon name="close-circle"></ion-icon>
 		</ion-chip>
 	</div>
+	}
 
 	<ion-list lines="none">
-		<ion-item-sliding *ngFor="let i of items; let j = index;">
+		@for (i of items; track i; let j = $index) {
+		<ion-item-sliding>
 			<ion-item class="ion-no-margin ion-no-padding">
 				<ion-card class="booking ion-no-margin ion-margin-horizontal">
 					<div class="logo" [ngClass]="{selected: i.checked}" (click)="i.checked =!i.checked; changeSelection(i)"></div>
-
 					<ion-card-header (click)="showDetail(i)">
 						<ion-card-title>
-							<ion-text [color]="i._Status?.Color"> {{i.OriginalTotalText}} </ion-text>
+							<ion-text [color]="$safeNavigationMigration(i._Status?.Color)"> {{i.OriginalTotalText}} </ion-text>
 							<ion-text class="ion-float-right" color="medium">
-								<span class="ngay-hd">{{i.OrderDateText}} <small *ngIf="i.OrderTimeText ">{{i.OrderTimeText}}</small></span>
+								<span class="ngay-hd"
+									>{{i.OrderDateText}} @if (i.OrderTimeText ) {
+									<small>{{i.OrderTimeText}}</small>
+									}</span
+								>
 							</ion-text>
 						</ion-card-title>
 						<ion-card-subtitle>
-							<ion-text [color]="i._Status?.Color"> #{{i.Id}} </ion-text>
+							<ion-text [color]="$safeNavigationMigration(i._Status?.Color)"> #{{i.Id}} </ion-text>
 							<small> {{i._Status?.Name}} </small>
 						</ion-card-subtitle>
 					</ion-card-header>
-
 					<ion-card-content no-padding padding-horizontal>
 						<div>
 							<table class="card">
@@ -88,8 +94,8 @@
 										</ion-text>
 									</td>
 								</tr>
-
-								<tr *ngIf="i.AddressLine1">
+								@if (i.AddressLine1) {
+								<tr>
 									<td>
 										<ion-icon color="primary" name="navigate-outline"></ion-icon>
 									</td>
@@ -101,15 +107,17 @@
 										</ion-text>
 									</td>
 								</tr>
+								}
 							</table>
 						</div>
 					</ion-card-content>
-
 					<ion-item class="card-footer" detail lines="none">
-						<ion-button *ngIf="i.WorkPhone" [href]="'tel:'+i.WorkPhone" fill="clear" slot="start" (click)="$event.stopPropagation()">
+						@if (i.WorkPhone) {
+						<ion-button [href]="'tel:'+i.WorkPhone" fill="clear" slot="start" (click)="$event.stopPropagation()">
 							<ion-icon slot="start" name="call" color="danger"></ion-icon>
 							{{i.WorkPhone}}
 						</ion-button>
+						}
 						<ion-button (click)="showDetail(i)" color="secondary" fill="clear" slot="end">{{'Order details' | translate}} </ion-button>
 					</ion-item>
 				</ion-card>
@@ -125,13 +133,16 @@
 				</ion-item-option>
 			</ion-item-options>
 		</ion-item-sliding>
+		}
 	</ion-list>
 
-	<ion-fab vertical="bottom" horizontal="end" slot="fixed" *ngIf="pageConfig.canAdd && !query.IsDisabled">
+	@if (pageConfig.canAdd && !query.IsDisabled) {
+	<ion-fab vertical="bottom" horizontal="end" slot="fixed">
 		<ion-fab-button color="secondary" (click)="add()">
 			<ion-icon name="add-outline"></ion-icon>
 		</ion-fab-button>
 	</ion-fab>
+	}
 
 	<ion-infinite-scroll color="primary" threshold="20%" (ionInfinite)="loadData($event)" [disabled]="!pageConfig.infiniteScroll || pageConfig.isEndOfData">
 		<ion-infinite-scroll-content loadingSpinner="dots"></ion-infinite-scroll-content>

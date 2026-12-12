@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -46,6 +46,7 @@ type OrderView = 'list' | 'catalog';
 	selector: 'app-sale-order3',
 	templateUrl: './sale-order3.page.html',
 	styleUrls: ['./sale-order3.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrder3Page extends PageBase {
@@ -104,7 +105,7 @@ export class SaleOrder3Page extends PageBase {
 		this.pageConfig.pageName = 'sale-order';
 		this.pageConfig.pageTitle = 'Order';
 		this.pageConfig.pageIcon = 'cart-outline';
-		this.pageConfig.reportIds = [5, 38,3,2,1];
+		this.pageConfig.reportIds = [5, 38, 3, 2, 1];
 		this.pageConfig.ShowFeature = false;
 		this.pageConfig.refresher = true;
 
@@ -117,8 +118,7 @@ export class SaleOrder3Page extends PageBase {
 					const a = prevDate ? new Date(prevDate) : new Date('2000-01-01');
 					const b = new Date(record.OrderDate);
 					if (Number.isNaN(b.getTime())) return null;
-					const sameDay =
-						a.getDate() == b.getDate() && a.getMonth() == b.getMonth() && a.getFullYear() == b.getFullYear();
+					const sameDay = a.getDate() == b.getDate() && a.getMonth() == b.getMonth() && a.getFullYear() == b.getFullYear();
 					if (sameDay) return null;
 					return lib.dateFormat(record.OrderDate, 'dd/mm/yyyy');
 				},

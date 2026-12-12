@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { ModalController, NavController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { SALE_InventoryService } from '../.services/sale-inventory.service';
@@ -10,6 +10,7 @@ import { applyWarehouseNames, balanceRequestQuery, hasInStock, isOutOfStock, sho
 	selector: 'app-inventory-balance',
 	templateUrl: 'inventory-balance.page.html',
 	styleUrls: ['inventory-balance.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class InventoryBalancePage extends PageBase {

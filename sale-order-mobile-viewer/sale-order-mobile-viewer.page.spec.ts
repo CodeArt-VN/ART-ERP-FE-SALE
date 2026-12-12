@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SaleOrderMobileViewerPage } from './sale-order-mobile-viewer.page';
 
@@ -7,7 +7,7 @@ describe('SaleOrderMobileViewerPage', () => {
 	let component: SaleOrderMobileViewerPage;
 	let fixture: ComponentFixture<SaleOrderMobileViewerPage>;
 
-	beforeEach(async(() => {
+	beforeEach(waitForAsync(() => {
 		TestBed.configureTestingModule({
 			declarations: [SaleOrderMobileViewerPage],
 			schemas: [CUSTOM_ELEMENTS_SCHEMA],

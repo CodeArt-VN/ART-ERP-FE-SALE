@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { Location } from '@angular/common';
@@ -11,6 +11,7 @@ import { SalemanDebtModalPage } from '../saleman-debt-modal/saleman-debt-modal.p
 	selector: 'app-saleman-debt',
 	templateUrl: 'saleman-debt.page.html',
 	styleUrls: ['saleman-debt.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SalemanDebtPage extends PageBase {

@@ -16,59 +16,65 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme>
-	<div class="loading-wrap" *ngIf="showSpinner">
-		<ion-spinner name="crescent"></ion-spinner>
-	</div>
-
-	<ng-container *ngIf="!showSpinner">
-		<h3 class="section-title ion-padding-horizontal" *ngIf="mcpOutlets.length">{{ listSectionKey | translate }}</h3>
-
-		<ion-list *ngIf="mcpOutlets.length" lines="full">
-			<app-virtual-viewport
-				#vp="virtualViewport"
-				mode="page"
-				class="page-mode"
-				[items]="mcpOutlets"
-				idKey="TrackId"
-				[defaultItemSize]="88"
-			>
-				<ion-item
-					button
-					detail="true"
-					*ngFor="let o of vp.renderedItems; trackBy: trackByCustomer"
-					[color]="isSelected(o) ? 'primary' : ''"
-					(click)="pickOutlet(o)"
-					[virtualItemMeasure]="o.TrackId"
-					[measureGeneration]="vp.measureGeneration"
-					(heightMeasured)="vp.onItemMeasured(o.TrackId, $event)"
-				>
-					<ion-icon
-						slot="start"
-						[color]="customerTypeIcon(o).color"
-						[name]="customerTypeIcon(o).name"
-					></ion-icon>
-					<ion-label>
-						<h2 class="customer-name">{{ o.Name }}</h2>
-						<p>{{ o.Address }}</p>
-						<p *ngIf="o.Phone">{{ o.Phone }}</p>
-						<div class="mcp-days" *ngIf="o.McpDays?.length">
-							<ion-badge color="medium" *ngFor="let d of o.McpDays">{{ d | translate }}</ion-badge>
-						</div>
-					</ion-label>
-					<div slot="end" class="outlet-end">
-						<small *ngIf="o.DistanceM != null">{{ formatDistanceM(o.DistanceM) }}</small>
-					</div>
-				</ion-item>
-			</app-virtual-viewport>
-		</ion-list>
-
-		<div class="empty-hint" *ngIf="loadError">
-			{{ 'Cannot connect to server.' | translate }}
+	@if (showSpinner) {
+		<div class="loading-wrap">
+			<ion-spinner name="crescent"></ion-spinner>
 		</div>
-		<div class="empty-hint" *ngIf="!loadError && !mcpOutlets.length">
-			{{ 'No customers found' | translate }}
-		</div>
-	</ng-container>
+	}
+
+	@if (!showSpinner) {
+		@if (mcpOutlets.length) {
+			<h3 class="section-title ion-padding-horizontal">{{ listSectionKey | translate }}</h3>
+		}
+		@if (mcpOutlets.length) {
+			<ion-list lines="full">
+				<app-virtual-viewport #vp="virtualViewport" mode="page" class="page-mode" [items]="mcpOutlets" idKey="TrackId" [defaultItemSize]="88">
+					@for (o of vp.renderedItems; track trackByCustomer($index, o)) {
+						<ion-item
+							button
+							detail="true"
+							[color]="isSelected(o) ? 'primary' : ''"
+							(click)="pickOutlet(o)"
+							[virtualItemMeasure]="o.TrackId"
+							[measureGeneration]="vp.measureGeneration"
+							(heightMeasured)="vp.onItemMeasured(o.TrackId, $event)"
+						>
+							<ion-icon slot="start" [color]="customerTypeIcon(o).color" [name]="customerTypeIcon(o).name"></ion-icon>
+							<ion-label>
+								<h2 class="customer-name">{{ o.Name }}</h2>
+								<p>{{ o.Address }}</p>
+								@if (o.Phone) {
+									<p>{{ o.Phone }}</p>
+								}
+								@if (o.McpDays?.length) {
+									<div class="mcp-days">
+										@for (d of o.McpDays; track d) {
+											<ion-badge color="medium">{{ d | translate }}</ion-badge>
+										}
+									</div>
+								}
+							</ion-label>
+							<div slot="end" class="outlet-end">
+								@if (o.DistanceM != null) {
+									<small>{{ formatDistanceM(o.DistanceM) }}</small>
+								}
+							</div>
+						</ion-item>
+					}
+				</app-virtual-viewport>
+			</ion-list>
+		}
+		@if (loadError) {
+			<div class="empty-hint">
+				{{ 'Cannot connect to server.' | translate }}
+			</div>
+		}
+		@if (!loadError && !mcpOutlets.length) {
+			<div class="empty-hint">
+				{{ 'No customers found' | translate }}
+			</div>
+		}
+	}
 </ion-content>
 
 <ion-footer [translucent]="true" collapse="fade">

@@ -1,15 +1,9 @@
-import { AfterViewInit, Component, ElementRef, Input, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { IonContent, ModalController } from '@ionic/angular';
+import { AfterViewInit, Component, ElementRef, Input, NgZone, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { IonContent, ModalController } from '@ionic/angular/lazy';
 import { VirtualViewportComponent } from 'src/app/components/virtual-scroll/virtual-viewport.component';
 import { addToCart, cartLineCount, cartQty } from '../cart.util';
 import { DemoCartLine, DemoOutlet, DemoProduct } from '../demo-data';
-import {
-	CatalogL1,
-	CatalogProduct,
-	MOCK_CATALOG_L1,
-	MOCK_CATALOG_PRODUCTS,
-	SUGGEST_L1_ID,
-} from './product-category-modal.mock';
+import { CatalogL1, CatalogProduct, MOCK_CATALOG_L1, MOCK_CATALOG_PRODUCTS, SUGGEST_L1_ID } from './product-category-modal.mock';
 import {
 	CatalogVirtualRow,
 	activeL1FromSectionTops,
@@ -26,6 +20,7 @@ import { EnvService } from 'src/app/services/core/env.service';
 	selector: 'app-sale-order3-product-category-modal',
 	templateUrl: './product-category-modal.component.html',
 	styleUrls: ['./product-category-modal.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrder3ProductCategoryModalComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -172,9 +167,7 @@ export class SaleOrder3ProductCategoryModalComponent implements OnInit, AfterVie
 		const filtered = filterCatalogProducts(this.products, this.productSearch);
 		this.rows = buildCatalogVirtualRows(this.categories, filtered, { endSpacerPx: this.endSpacerPx });
 		const l1Ids = new Set(this.rows.filter((r) => r.Kind !== 'end-spacer').map((r) => r.L1Id));
-		this.visibleCategories = this.productSearch.trim()
-			? this.categories.filter((c) => l1Ids.has(c.Id))
-			: this.categories;
+		this.visibleCategories = this.productSearch.trim() ? this.categories.filter((c) => l1Ids.has(c.Id)) : this.categories;
 		if (!l1Ids.has(this.activeL1Id)) {
 			this.activeL1Id = this.visibleCategories[0]?.Id || this.categories[0]?.Id || SUGGEST_L1_ID;
 		}

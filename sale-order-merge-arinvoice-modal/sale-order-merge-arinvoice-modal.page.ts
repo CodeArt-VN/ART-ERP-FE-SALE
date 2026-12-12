@@ -1,15 +1,10 @@
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { AC_ARInvoiceService } from 'src/app/pages/ACCOUNTANT/.services/ac-ar-invoice.service';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	CRM_ContactProvider,
-	SALE_OrderProvider,
-	SALE_OrderDetailProvider,
-	WMS_ItemProvider,
-} from 'src/app/services/static/services.service';
+import { CRM_ContactProvider, SALE_OrderProvider, SALE_OrderDetailProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
 import { FormBuilder } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
@@ -19,6 +14,7 @@ import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators
 	selector: 'app-sale-order-merge-arinvoice-modal',
 	templateUrl: './sale-order-merge-arinvoice-modal.page.html',
 	styleUrls: ['./sale-order-merge-arinvoice-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrderMergeARInvoiceModalPage extends PageBase {
@@ -196,7 +192,6 @@ export class SaleOrderMergeARInvoiceModalPage extends PageBase {
 
 	merge() {
 		let publishEventCode = this.pageConfig.pageName;
-		
 
 		return new Promise((resolve, reject) => {
 			if (!this.item.Ids.length || !this.item.IDContact) {
@@ -222,7 +217,8 @@ export class SaleOrderMergeARInvoiceModalPage extends PageBase {
 
 				this.item.SplitedOrders[0].Remark = 'Merged from SO:' + this.item.Ids.toString();
 
-				this.arInvoiceProvider.splitSOToARInvoicesLower(this.item)
+				this.arInvoiceProvider
+					.splitSOToARInvoicesLower(this.item)
 					.then((savedItem: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });

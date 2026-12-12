@@ -1,29 +1,26 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button
-			tollbarSelected
-			title="{{ 'Create A/R invoice' | translate }}"
-			*ngIf="pageConfig.ShowCopyToARInvoice && pageConfig.canAddARInvoice && selectedItems.length >= 1 && !query.IsDisabled"
-			(click)="createARInvoice()"
-		>
+		@if (pageConfig.ShowCopyToARInvoice && pageConfig.canAddARInvoice && selectedItems.length >= 1 && !query.IsDisabled) {
+		<ion-button tollbarSelected title="{{ 'Create A/R invoice' | translate }}" (click)="createARInvoice()">
 			<ion-icon color="success" slot="icon-only" name="receipt-outline"></ion-icon>
 		</ion-button>
+		}
 
 		<!-- <ion-button tollbarSelected
-      title="{{ 'Create split invoice' | translate }}"
-      *ngIf="pageConfig.canSplitARInvoices && selectedItems.length == 1 && !query.IsDisabled"
-      (click)="createSplitARInvoices()"
+    title="{{ 'Create split invoice' | translate }}"
+    *ngIf="pageConfig.canSplitARInvoices && selectedItems.length == 1 && !query.IsDisabled"
+    (click)="createSplitARInvoices()"
     >
-      <ion-icon color="success" slot="icon-only" name="git-branch"></ion-icon>
-    </ion-button> -->
+    <ion-icon color="success" slot="icon-only" name="git-branch"></ion-icon>
+  </ion-button> -->
 
 		<!-- <ion-button tollbarSelected
-      title="{{ 'Create merged invoice' | translate }}"
-      *ngIf="pageConfig.canMergeARInvoice && selectedItems.length >= 2 && !query.IsDisabled"
-      (click)="createMergeARInvoice()"
-    >
-      <ion-icon color="success" slot="icon-only" name="git-pull-request"></ion-icon>
-    </ion-button> -->
+  title="{{ 'Create merged invoice' | translate }}"
+  *ngIf="pageConfig.canMergeARInvoice && selectedItems.length >= 2 && !query.IsDisabled"
+  (click)="createMergeARInvoice()"
+  >
+  <ion-icon color="success" slot="icon-only" name="git-pull-request"></ion-icon>
+</ion-button> -->
 	</app-toolbar>
 
 	<!-- <app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title> -->
@@ -32,21 +29,27 @@
 		<header class="bold">
 			<div class="col-checkbox cell"></div>
 			<div class="col-id cell" (click)="sortToggle('Id')">
-				{{'#' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Id" [name]="sort.Id == 'Id'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Id" name="search" color="primary"></ion-icon>
+				{{'#' | translate}} @if (sort.Id) {
+				<ion-icon class="min-btn" [name]="sort.Id == 'Id'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Id) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 
 			<div class="col-status cell" (click)="sortToggle('Status')">
-				{{'Status' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Status" [name]="sort.Status == 'Status'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Status" name="search" color="primary"></ion-icon>
+				{{'Status' | translate}} @if (sort.Status) {
+				<ion-icon class="min-btn" [name]="sort.Status == 'Status'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Status) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 
 			<div class="col-code cell" (click)="sortToggle('OrderDate')">
-				{{'Daily order' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.OrderDate" [name]="sort.OrderDate == 'OrderDate'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.OrderDate" name="search" color="primary"></ion-icon>
+				{{'Daily order' | translate}} @if (sort.OrderDate) {
+				<ion-icon class="min-btn" [name]="sort.OrderDate == 'OrderDate'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.OrderDate) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 
 				<small
 					title="{{'Sample' | translate}}"
@@ -66,47 +69,62 @@
 				</small>
 			</div>
 
-			<div *ngIf="pageConfig.isShowExpectedDeliveryDate" class="col-date cell" (click)="sortToggle('ExpectedDeliveryDate')">
-				{{'Expected delivery date' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.ExpectedDeliveryDate" [name]="sort.ExpectedDeliveryDate == 'ExpectedDeliveryDate'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.ExpectedDeliveryDate" name="search" color="primary"></ion-icon>
+			@if (pageConfig.isShowExpectedDeliveryDate) {
+			<div class="col-date cell" (click)="sortToggle('ExpectedDeliveryDate')">
+				{{'Expected delivery date' | translate}} @if (sort.ExpectedDeliveryDate) {
+				<ion-icon class="min-btn" [name]="sort.ExpectedDeliveryDate == 'ExpectedDeliveryDate'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.ExpectedDeliveryDate) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
+			}
 
 			<div class="col-name cell" (click)="sortToggle('CustomerName')">
 				{{'Customer' | translate}}
 				<small>#Id</small>
 
-				<ion-icon class="min-btn" *ngIf="sort.CustomerName" [name]="sort.CustomerName == 'CustomerName'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.CustomerName" name="search" color="primary"></ion-icon>
+				@if (sort.CustomerName) {
+				<ion-icon class="min-btn" [name]="sort.CustomerName == 'CustomerName'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.CustomerName) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 
 				<small class="address">
 					<ion-text color="dark">{{'Address' | translate}}</ion-text>
 				</small>
 			</div>
 			<div class="col-code cell" (click)="sortToggle('Saleman')">
-				{{'Sales staff' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Saleman" [name]="sort.Saleman == 'Saleman'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Saleman" name="search" color="primary"></ion-icon>
+				{{'Sales staff' | translate}} @if (sort.Saleman) {
+				<ion-icon class="min-btn" [name]="sort.Saleman == 'Saleman'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Saleman) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-code cell money">
-				{{'Value after discount' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.OriginalTotalAfterTax" [name]="sort.OriginalTotalAfterTax == 'OriginalTotalAfterTax'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.OriginalTotalAfterTax" name="search" color="primary"></ion-icon>
+				{{'Value after discount' | translate}} @if (sort.OriginalTotalAfterTax) {
+				<ion-icon class="min-btn" [name]="sort.OriginalTotalAfterTax == 'OriginalTotalAfterTax'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.OriginalTotalAfterTax) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-code cell" (click)="sortToggle('Code')">
-				{{'Code' | translate}}
-				<ion-icon class="min-btn" *ngIf="sort.Code" [name]="sort.Code == 'Code'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Code" name="search" color="primary"></ion-icon>
+				{{'Code' | translate}} @if (sort.Code) {
+				<ion-icon class="min-btn" [name]="sort.Code == 'Code'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Code) {
+				<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 		</header>
 		<form (submit)="refresh()" action="#">
-			<header class="filter" *ngIf="pageConfig.isShowSearch">
+			@if (pageConfig.isShowSearch) {
+			<header class="filter">
 				<div class="col-checkbox cell"></div>
 				<div class="col-id cell">
 					<input placeholder="{{'Id' | translate}}" [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Id" class="c-input" [ngClass]="{active: query.Id}" type="" />
-					<ion-icon class="min-btn" (click)="query.Id=''; refresh()" *ngIf="query.Id" name="close-circle-outline"></ion-icon>
+					@if (query.Id) {
+					<ion-icon class="min-btn" (click)="query.Id=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
-
 				<div class="col-status cell">
 					<select (change)="refresh()" class="c-input c-dropdown" [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Status" [ngClass]="{active: query.Status}">
 						<option value="">{{'All' | translate}}</option>
@@ -114,14 +132,13 @@
 						<option value="['Approved','Debt']">{{'Orders waiting for Driver allocation' | translate}}</option>
 						<option value="['New','Unapproved','Submitted','Approved','Redelivery']">{{'Not yet delivered' | translate}}</option>
 						<option disabled value="">----------</option>
-						<option *ngFor="let t of statusList" [value]="t.Code">{{t.Name}}</option>
+						@for (t of statusList; track t) {
+						<option [value]="t.Code">{{t.Name}}</option>
+						}
 					</select>
-					<ion-icon
-						class="min-btn"
-						(click)="query.Status =  ['New','Unapproved','Submitted','Approved','Redelivery']; refresh()"
-						*ngIf="query.Status != ['New','Unapproved','Submitted','Approved','Redelivery']"
-						name="close-circle-outline"
-					></ion-icon>
+					@if (query.Status != ['New','Unapproved','Submitted','Approved','Redelivery']) {
+					<ion-icon class="min-btn" (click)="query.Status =  ['New','Unapproved','Submitted','Approved','Redelivery']; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-code cell">
 					<input
@@ -133,9 +150,12 @@
 						[ngClass]="{active: query.OrderDate}"
 						type="date"
 					/>
-					<ion-icon class="min-btn" (click)="query.OrderDate=''; refresh()" *ngIf="query.OrderDate" name="close-circle-outline"></ion-icon>
+					@if (query.OrderDate) {
+					<ion-icon class="min-btn" (click)="query.OrderDate=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
-				<div *ngIf="pageConfig.isShowExpectedDeliveryDate" class="col-date cell">
+				@if (pageConfig.isShowExpectedDeliveryDate) {
+				<div class="col-date cell">
 					<input
 						placeholder="{{'Daily order' | translate}}"
 						(change)="refresh()"
@@ -145,8 +165,11 @@
 						[ngClass]="{active: query.ExpectedDeliveryDate}"
 						type="date"
 					/>
-					<ion-icon class="min-btn" (click)="query.ExpectedDeliveryDate=''; refresh()" *ngIf="query.ExpectedDeliveryDate" name="close-circle-outline"></ion-icon>
+					@if (query.ExpectedDeliveryDate) {
+					<ion-icon class="min-btn" (click)="query.ExpectedDeliveryDate=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
+				}
 				<div class="col-name cell">
 					<input
 						placeholder="{{'Customer' | translate}}"
@@ -156,7 +179,9 @@
 						[ngClass]="{active: query.CustomerName}"
 						type="text"
 					/>
-					<ion-icon class="min-btn" (click)="query.CustomerName=''; refresh()" *ngIf="query.CustomerName" name="close-circle-outline"></ion-icon>
+					@if (query.CustomerName) {
+					<ion-icon class="min-btn" (click)="query.CustomerName=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-code cell">
 					<input
@@ -167,7 +192,9 @@
 						[ngClass]="{active: query.Saleman}"
 						type="text"
 					/>
-					<ion-icon class="min-btn" (click)="query.Saleman=''; refresh()" *ngIf="query.Saleman" name="close-circle-outline"></ion-icon>
+					@if (query.Saleman) {
+					<ion-icon class="min-btn" (click)="query.Saleman=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-code cell money">
 					<input
@@ -178,7 +205,9 @@
 						[ngClass]="{active: query.OriginalTotalAfterTax}"
 						type="text"
 					/>
-					<ion-icon class="min-btn" (click)="query.OriginalTotalAfterTax=''; refresh()" *ngIf="query.OriginalTotalAfterTax" name="close-circle-outline"></ion-icon>
+					@if (query.OriginalTotalAfterTax) {
+					<ion-icon class="min-btn" (click)="query.OriginalTotalAfterTax=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
 				<div class="col-code cell">
 					<input
@@ -189,55 +218,44 @@
 						[ngClass]="{active: query.Code}"
 						type="text"
 					/>
-					<ion-icon class="min-btn" (click)="query.Code=''; refresh()" *ngIf="query.Code" name="close-circle-outline"></ion-icon>
+					@if (query.Code) {
+					<ion-icon class="min-btn" (click)="query.Code=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</div>
-
 				<button mat-raised-button type="submit" style="display: none">{{'Search' | translate}}</button>
 			</header>
+			}
 		</form>
 	</section>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="header-table">
 	<app-page-message [itemsLength]="items.length" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-	<ion-fab
-		*ngIf="pageConfig.isShowFeature"
-		style="height: 45px; z-index: 100"
-		[ngClass]="{withSearch: pageConfig.isShowSearch}"
-		class="feature"
-		vertical="top"
-		horizontal="end"
-		slot="fixed"
-	>
+	@if (pageConfig.isShowFeature) {
+	<ion-fab style="height: 45px; z-index: 100" [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature" vertical="top" horizontal="end" slot="fixed">
 		<ion-toolbar color="primary">
 			<ion-segment scrollable="true" (ionChange)="segmentView = $any($event.detail.value)" [value]="segmentView">
 				<ion-segment-button value="s1">
 					<ion-label>{{'Driver allocation' | translate}}</ion-label>
 				</ion-segment-button>
-				<ion-segment-button value="s2" *ngIf="canShowImportSaleOrders">
+				@if (canShowImportSaleOrders) {
+				<ion-segment-button value="s2">
 					<ion-label>{{'Import orders' | translate}}</ion-label>
 				</ion-segment-button>
+				}
 			</ion-segment>
 		</ion-toolbar>
 	</ion-fab>
-	<ion-fab
-		*ngIf="pageConfig.isShowFeature"
-		style="top: -25px !important"
-		[ngClass]="{withSearch: pageConfig.isShowSearch}"
-		class="feature"
-		vertical="top"
-		horizontal="end"
-		slot="fixed"
-	>
+	} @if (pageConfig.isShowFeature) {
+	<ion-fab style="top: -25px !important" [ngClass]="{withSearch: pageConfig.isShowSearch}" class="feature" vertical="top" horizontal="end" slot="fixed">
 		<div class="ion-padding"></div>
-
-		<div *ngIf="segmentView=='s1'">
+		@if (segmentView=='s1') {
+		<div>
 			<div class="ion-padding">
 				<div class="c-control">
 					<label class="c-label" for="DeliveryDate">{{'Delivery date' | translate}}</label>
 					<input class="c-input" (change)="loadShipmentList()" id="DeliveryDate" type="date" [(ngModel)]="shipmentQuery.DeliveryDate" />
 				</div>
-
 				<div class="c-control">
 					<label class="c-label" for="IDVehicle">{{'License plate' | translate}}</label>
 					<ng-select
@@ -253,16 +271,17 @@
 						placeholder="{{'Search for license plate' | translate}}"
 					>
 						<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-							<div *ngIf="i">
+							@if (i) {
+							<div>
 								<div>
 									<span [ngOptionHighlight]="search">{{i.Name}}</span>
 								</div>
 							</div>
+							}
 						</ng-template>
 					</ng-select>
 				</div>
 			</div>
-
 			<ion-list-header lines="full">
 				<ion-label color="dark">{{'delivery list' | translate}}</ion-label>
 				<ion-button size="small" title="{{'Add shipment' | translate}}" (click)="nav('shipment/0','forward', {queryParams: {shipment: shipmentQuery}})">
@@ -270,7 +289,8 @@
 				</ion-button>
 			</ion-list-header>
 			<ion-list>
-				<ion-item lines="full" *ngFor="let i of shipmentList">
+				@for (i of shipmentList; track i) {
+				<ion-item lines="full">
 					<ion-label class="ion-text-wrap clickable" (click)="nav('shipment/'+i.Id,'forward')">
 						<ion-text>
 							<h3>{{i.ShipperName}}</h3>
@@ -281,23 +301,30 @@
 						</p>
 					</ion-label>
 					<ion-badge color="success" [ngClass]="{show: !selectedItems.length}" class="count" slot="end"
-						>{{i.OrderCount}}<ion-text color="danger" *ngIf="i.DebtCount">+{{i.DebtCount}}</ion-text> đơn</ion-badge
+						>{{i.OrderCount}}@if (i.DebtCount) {
+						<ion-text color="danger">+{{i.DebtCount}}</ion-text>
+						} đơn</ion-badge
 					>
-					<ion-button [disabled]="submitAttempt" color="primary" *ngIf="selectedItems.length" class="add" slot="end" (click)="addSOtoShipment(i)"
+					@if (selectedItems.length) {
+					<ion-button [disabled]="submitAttempt" color="primary" class="add" slot="end" (click)="addSOtoShipment(i)"
 						>+ {{selectedItems.length}} {{'Order' | translate}}</ion-button
 					>
+					}
 				</ion-item>
+				}
 			</ion-list>
-
-			<div class="ion-padding" *ngIf="!shipmentList.length">
+			@if (!shipmentList.length) {
+			<div class="ion-padding">
 				<ion-button (click)="nav('shipment/0','forward', {queryParams: {shipment: shipmentQuery}})" expand="block" shape="round" [disabled]="submitAttempt">
 					{{'Add shipment' | translate}}
 				</ion-button>
 			</div>
+			}
 		</div>
-
-		<div *ngIf="canShowImportSaleOrders && segmentView=='s2'">
-			<div *ngIf="canShowImportMasan">
+		} @if (canShowImportSaleOrders && segmentView=='s2') {
+		<div>
+			@if (canShowImportMasan) {
+			<div>
 				<ion-list-header lines="full">
 					<ion-label color="dark">{{'Import from Masan' | translate}}</ion-label>
 				</ion-list-header>
@@ -306,7 +333,6 @@
 						<label class="c-label" for="featureDate">{{'Order created date' | translate}}</label>
 						<input class="c-input" [(ngModel)]="masanImportParam.featureDate" id="featureDate" type="date" />
 					</div>
-
 					<div class="c-control">
 						<label class="c-label" for="kho">{{'Warehouse' | translate}}</label>
 						<select id="kho" [(ngModel)]="masanImportParam.wareHouse" class="c-input c-dropdown">
@@ -314,23 +340,17 @@
 							<option value="KF1652">{{'xuan-loc' | translate}}</option>
 						</select>
 					</div>
-
 					<div class="c-control">
-						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="masanImport()">
-							{{'Import' | translate}}
-						</ion-button>
+						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="masanImport()"> {{'Import' | translate}} </ion-button>
 					</div>
-
 					<div class="c-control">
-						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="onClickImport()">
-							{{'Import file' | translate}}
-						</ion-button>
+						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="onClickImport()"> {{'Import file' | translate}} </ion-button>
 						<input class="hide-all" #importfile2 type="file" accept=".xlsx" (change)="import2($event)" />
 					</div>
 				</div>
 			</div>
-
-			<div *ngIf="canShowImportNestle">
+			} @if (canShowImportNestle) {
+			<div>
 				<ion-list-header lines="full">
 					<ion-label color="dark">{{'Import from Nestle' | translate}}</ion-label>
 				</ion-list-header>
@@ -359,26 +379,27 @@
 						<input class="c-input" [(ngModel)]="nestleImportParam.orderDateTo" id="nestleOrderDateTo" type="date" />
 					</div>
 					<div class="c-control">
-						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="nestleImport()">
-							{{'Import' | translate}}
-						</ion-button>
+						<ion-button [disabled]="submitAttempt" color="primary" expand="block" (click)="nestleImport()"> {{'Import' | translate}} </ion-button>
 					</div>
 				</div>
 			</div>
+			}
 		</div>
-
+		}
 		<div class="ion-padding ion-margin"></div>
 	</ion-fab>
-
-	<div *ngIf="items.length && pageConfig.showSpinner==false">
+	} @if (items.length && pageConfig.showSpinner==false) {
+	<div>
 		<section class="table">
-			<div class="row" [ngClass]="{selected: i.checked}" [ngClass]="{bold: i._HasSubOrder}" *ngFor="let i of items">
+			@for (i of items; track i) {
+			<div class="row" [ngClass]="{selected: i.checked}" [ngClass]="{bold: i._HasSubOrder}">
 				<div class="col-checkbox cell">
 					<input (click)="changeSelection(i, $event)" class="c-checkbox" [(ngModel)]="i.checked" type="checkbox" />
 				</div>
-
 				<div class="col-id cell">
-					<span class="spacing" *ngFor="let l of i._levels"></span>
+					@for (l of i._levels; track l) {
+					<span class="spacing"></span>
+					}
 					<ion-icon
 						(click)="toggleRow(i, $event);"
 						class="min-btn clickable"
@@ -387,40 +408,41 @@
 					<a (click)="nav(this.pageConfig.pageName+'/'+i.Id,'forward')" [routerLink]="['/'+pageConfig.pageName+'/'+i.Id]" [title]="i.Id">{{i.Id}}</a>
 				</div>
 				<div class="col-status cell">
-					<ion-badge [color]="i._Status?.Color" [title]="i._Status?.Name"> {{i._Status?.Name}} </ion-badge>
-					<ng-container *ngFor="let s of i.ShipmentIds">
-						<small class="clickable" *ngIf="s" [title]="'Shipment: '+s" (click)="nav('shipment/'+s,'forward')">
-							<ion-icon name="shipping-fast"></ion-icon>
-						</small>
-					</ng-container>
+					<ion-badge [color]="$safeNavigationMigration(i._Status?.Color)" [title]="$safeNavigationMigration(i._Status?.Name)"> {{i._Status?.Name}} </ion-badge>
+					@for (s of i.ShipmentIds; track s) { @if (s) {
+					<small class="clickable" [title]="'Shipment: '+s" (click)="nav('shipment/'+s,'forward')">
+						<ion-icon name="shipping-fast"></ion-icon>
+					</small>
+					} }
 				</div>
-				<div class="col-code col-orderDate cell" *ngIf="i.IDParent">{{i.OrderDate | date : 'yyyy/MM/dd HH:mm'}}</div>
-
-				<div class="col-code col-orderDate cell" *ngIf="!i.IDParent" (click)="query.OrderDate=i.Query; pageConfig.isShowSearch=true; refresh()">
-					{{i.OrderDateText}}
-					<small *ngIf="i.OrderTimeText != '00:00' ">{{i.OrderTimeText}}</small>
-					<small title="{{'Sample' | translate}}" class="clickable" (click)="query.IsSampleOrder=true; refresh(); $event.stopPropagation();" *ngIf="i.IsSampleOrder">
+				@if (i.IDParent) {
+				<div class="col-code col-orderDate cell">{{i.OrderDate | date : 'yyyy/MM/dd HH:mm'}}</div>
+				} @if (!i.IDParent) {
+				<div class="col-code col-orderDate cell" (click)="query.OrderDate=i.Query; pageConfig.isShowSearch=true; refresh()">
+					{{i.OrderDateText}} @if (i.OrderTimeText != '00:00' ) {
+					<small>{{i.OrderTimeText}}</small>
+					} @if (i.IsSampleOrder) {
+					<small title="{{'Sample' | translate}}" class="clickable" (click)="query.IsSampleOrder=true; refresh(); $event.stopPropagation();">
 						<ion-text color="primary">Sa</ion-text>
 					</small>
-					<small
-						title="{{'Coverage' | translate}}"
-						class="clickable"
-						(click)="query.IsShipBySaleMan=true; refresh(); $event.stopPropagation();"
-						*ngIf="i.IsShipBySaleMan"
-					>
+					} @if (i.IsShipBySaleMan) {
+					<small title="{{'Coverage' | translate}}" class="clickable" (click)="query.IsShipBySaleMan=true; refresh(); $event.stopPropagation();">
 						<ion-text color="primary">BP</ion-text>
 					</small>
+					}
 				</div>
-				<div
-					*ngIf="pageConfig.isShowExpectedDeliveryDate"
-					class="col-date cell"
-					(click)="query.ExpectedDeliveryDate=i.QueryExpectedDeliveryDate; pageConfig.isShowSearch=true; refresh()"
-				>
-					<span *ngIf="i.ExpectedDeliveryDateText">{{i.ExpectedDeliveryDateText}}</span>
-					<small *ngIf="i.ExpectedDeliveryTimeText && i.ExpectedDeliveryTimeText != '00:00' ">{{i.ExpectedDeliveryTimeText}}</small>
+				} @if (pageConfig.isShowExpectedDeliveryDate) {
+				<div class="col-date cell" (click)="query.ExpectedDeliveryDate=i.QueryExpectedDeliveryDate; pageConfig.isShowSearch=true; refresh()">
+					@if (i.ExpectedDeliveryDateText) {
+					<span>{{i.ExpectedDeliveryDateText}}</span>
+					} @if (i.ExpectedDeliveryTimeText && i.ExpectedDeliveryTimeText != '00:00' ) {
+					<small>{{i.ExpectedDeliveryTimeText}}</small>
+					}
 				</div>
+				}
 				<div class="col-name col-customerName cell">
-					<span *ngIf="!i.IDParent" title="{{'View order's details' | translate}}" (click)="nav('sale-order/'+i.Id,'forward')"
+					@if (!i.IDParent) {
+					<span title="{{'View order's details' | translate}}" (click)="nav('sale-order/'+i.Id,'forward')"
 						>{{i._Customer?.Name}}
 						<small title="{{'Search for this customer' | translate}}" (click)="query.CustomerName='C:'+i.IDContact; pageConfig.isShowSearch=true; refresh()">
 							{{i.IDContact}}
@@ -433,21 +455,31 @@
 							<ion-icon name="open-outline"></ion-icon>
 						</a>
 					</span>
-					<small *ngIf="!i.IDParent && i._Customer?.Address" class="address">
+					} @if (!i.IDParent && i._Customer?.Address) {
+					<small class="address">
 						<ion-text color="dark">
 							<span>{{i._Customer.Address.AddressLine1}}</span>
-							<span *ngIf="i._Customer.Address.AddressLine2"> {{i._Customer.Address.AddressLine2}}</span>
+							@if (i._Customer.Address.AddressLine2) {
+							<span> {{i._Customer.Address.AddressLine2}}</span>
+							}
 						</ion-text>
 					</small>
+					}
 				</div>
 				<div class="col-code col-saleMan cell">{{i._Saleman? i._Saleman.FullName :''}}</div>
 				<div class="col-code cell money">
-					<span *ngIf="i.TotalAfterTax">{{i.TotalAfterTax | number: '1.0-0'}}</span><span *ngIf="!i.TotalAfterTax">{{i.OriginalTotalAfterTax | number: '1.0-0'}}</span>
+					@if (i.TotalAfterTax) {
+					<span>{{i.TotalAfterTax | number: '1.0-0'}}</span>
+					}@if (!i.TotalAfterTax) {
+					<span>{{i.OriginalTotalAfterTax | number: '1.0-0'}}</span>
+					}
 				</div>
 				<div class="col-code col-vendorCode cell">{{i.Code}}</div>
 			</div>
+			}
 		</section>
 	</div>
+	}
 	<ion-infinite-scroll color="primary" threshold="20%" (ionInfinite)="loadData($event)" [disabled]="!pageConfig.infiniteScroll || pageConfig.isEndOfData">
 		<ion-infinite-scroll-content loadingSpinner="dots"></ion-infinite-scroll-content>
 	</ion-infinite-scroll>

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { Location } from '@angular/common';
@@ -10,6 +10,7 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-sale-quotation',
 	templateUrl: 'sale-quotation.page.html',
 	styleUrls: ['sale-quotation.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleQuotationPage extends PageBase {
@@ -37,10 +38,10 @@ export class SaleQuotationPage extends PageBase {
 		}
 		Promise.all([this.env.getStatus('PurchaseQuotation'), this.sysConfigService.getConfig(this.env.selectedBranch, ['PRUsedApprovalModule'])]).then((values) => {
 			this.statusList = values[0];
-			if(values[1]){
+			if (values[1]) {
 				this.pageConfig = {
 					...this.pageConfig,
-					...values[1]
+					...values[1],
 				};
 			}
 			super.preLoadData(event);

@@ -1,33 +1,19 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ModalController } from '@ionic/angular/lazy';
 import { POSInvoiceModalPage } from 'src/app/pages/POS/pos-invoice-modal/pos-invoice-modal.page';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	CartSummary,
-	buildCartSummary,
-	cartLineCount,
-	lineHasAdjustedUnitPrice,
-	lineListUnitPrice,
-	parseQtyInput,
-	patchCartLine,
-	recalcCartLine,
-	setCartQty,
-} from '../cart.util';
+import { CartSummary, buildCartSummary, cartLineCount, lineHasAdjustedUnitPrice, lineListUnitPrice, parseQtyInput, patchCartLine, recalcCartLine, setCartQty } from '../cart.util';
 import { DemoCartLine, DemoOrderMeta, DemoOutlet, emptyOrderMeta, formatVnd, normalizeOrderMeta } from '../demo-data';
 import { SaleOrder3OfflineService } from '../sale-order3-offline.service';
 import { customerPickTypeIcon, formatDistanceM } from '../new-order-modal/new-order-modal.util';
-import {
-	allCartLinesExpanded,
-	pruneExpandedLineIds,
-	toggleAllCartLinesExpanded,
-	toggleExpandedLineId,
-} from './cart-expand.util';
+import { allCartLinesExpanded, pruneExpandedLineIds, toggleAllCartLinesExpanded, toggleExpandedLineId } from './cart-expand.util';
 import { invoiceMetaFromSelection } from './cart-invoice.util';
 
 @Component({
 	selector: 'app-sale-order3-cart-modal',
 	templateUrl: './cart-modal.component.html',
 	styleUrls: ['./cart-modal.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrder3CartModalComponent implements OnInit {
@@ -171,11 +157,7 @@ export class SaleOrder3CartModalComponent implements OnInit {
 	async clearCart() {
 		if (!this.cartCount) return;
 		try {
-			await this.env.showPrompt(
-				'Are you sure you want to delete all products in the cart?',
-				null,
-				'Delete all'
-			);
+			await this.env.showPrompt('Are you sure you want to delete all products in the cart?', null, 'Delete all');
 		} catch {
 			return;
 		}
@@ -238,11 +220,7 @@ export class SaleOrder3CartModalComponent implements OnInit {
 
 	async removeLine(line: DemoCartLine) {
 		try {
-			await this.env.showPrompt(
-				'Are you sure you want to delete the product?',
-				line?.Name || null,
-				'Remove'
-			);
+			await this.env.showPrompt('Are you sure you want to delete the product?', line?.Name || null, 'Remove');
 		} catch {
 			return;
 		}

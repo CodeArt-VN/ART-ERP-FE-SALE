@@ -5,17 +5,14 @@
 				<span>{{ customerName }}</span>
 				<ion-icon name="swap-horizontal-outline"></ion-icon>
 			</button>
-			<ion-button
-				fill="clear"
-				title="{{ 'Refresh' | translate }}"
-				[disabled]="refreshing"
-				(click)="refreshCatalog()"
-			>
+			<ion-button fill="clear" title="{{ 'Refresh' | translate }}" [disabled]="refreshing" (click)="refreshCatalog()">
 				<ion-icon slot="icon-only" name="refresh-outline" [class.spin]="refreshing"></ion-icon>
 			</ion-button>
 			<ion-button fill="clear" class="cart-btn" title="{{ 'Cart' | translate }}" (click)="openCart()">
 				<ion-icon slot="icon-only" name="cart-outline"></ion-icon>
-				<span class="cart-badge" *ngIf="cartCount > 0">{{ cartCount }}</span>
+				@if (cartCount > 0) {
+					<span class="cart-badge">{{ cartCount }}</span>
+				}
 			</ion-button>
 		</div>
 	</ion-toolbar>
@@ -34,17 +31,12 @@
 <ion-content [fullscreen]="true" appScrollbarTheme (ionScroll)="onContentScroll()" [scrollEvents]="true">
 	<div class="catalog-layout">
 		<aside class="catalog-rail" #rail>
-			<button
-				type="button"
-				class="rail-item"
-				*ngFor="let c of visibleCategories; trackBy: trackByCat"
-				[attr.data-rail-id]="c.Id"
-				[class.active]="c.Id === activeL1Id"
-				(click)="selectL1(c)"
-			>
-				<ion-icon [name]="c.Icon" [color]="c.Id === activeL1Id ? 'primary' : c.Color"></ion-icon>
-				<span>{{ c.Name }}</span>
-			</button>
+			@for (c of visibleCategories; track trackByCat($index, c)) {
+				<button type="button" class="rail-item" [attr.data-rail-id]="c.Id" [class.active]="c.Id === activeL1Id" (click)="selectL1(c)">
+					<ion-icon [name]="c.Icon" [color]="c.Id === activeL1Id ? 'primary' : c.Color"></ion-icon>
+					<span>{{ c.Name }}</span>
+				</button>
+			}
 		</aside>
 
 		<div class="catalog-main" #catalogMain>
@@ -63,64 +55,65 @@
 				[scrollToTick]="scrollTick"
 				(scrollProgress)="onContentScroll()"
 			>
-				<div
-					class="virt-row"
-					*ngFor="let row of vp.renderedItems; trackBy: trackByRow"
-					[attr.data-row-anchor]="row.Kind === 'section' ? 1 : null"
-					[attr.data-l1]="row.Kind === 'section' ? row.L1Id : null"
-					[virtualItemMeasure]="row.TrackId"
-					[measureGeneration]="vp.measureGeneration"
-					(heightMeasured)="vp.onItemMeasured(row.TrackId, $event)"
-				>
+				@for (row of vp.renderedItems; track trackByRow($index, row)) {
 					<div
-						*ngIf="row.Kind === 'end-spacer'"
-						class="catalog-end-spacer"
-						[style.height.px]="row.SpacerPx || endSpacerPx"
-						aria-hidden="true"
-					></div>
-
-					<h3 *ngIf="row.Kind === 'section'" class="section-title">
-						{{ row.Title }}
-					</h3>
-
-					<!-- Item card layout aligned with POS order-detail (image / noImage). -->
-					<div class="product-grid" *ngIf="row.Kind === 'products'" [class.noImage]="!showItemImage">
-						<div class="table-item" *ngFor="let p of row.Products; trackBy: trackByProduct">
-							<div class="card" [class.noImage]="!showItemImage">
-								<div
-									*ngIf="showItemImage"
-									class="item-image"
-									[style.background]="p.ImageColor || 'var(--ion-color-light)'"
-								></div>
-								<span class="table-name">{{ p.Name }}</span>
-								<div class="stock-list" *ngIf="p.Stock?.length">
-									<div class="stock-line" *ngFor="let s of p.Stock" [title]="s.WarehouseName + ': ' + formatStock(s)">
-										<span class="wh">{{ s.WarehouseName }}</span>
-										<span class="qty">{{ formatStock(s) }}</span>
+						class="virt-row"
+						[attr.data-row-anchor]="row.Kind === 'section' ? 1 : null"
+						[attr.data-l1]="row.Kind === 'section' ? row.L1Id : null"
+						[virtualItemMeasure]="row.TrackId"
+						[measureGeneration]="vp.measureGeneration"
+						(heightMeasured)="vp.onItemMeasured(row.TrackId, $event)"
+					>
+						@if (row.Kind === 'end-spacer') {
+							<div class="catalog-end-spacer" [style.height.px]="row.SpacerPx || endSpacerPx" aria-hidden="true"></div>
+						}
+						@if (row.Kind === 'section') {
+							<h3 class="section-title">
+								{{ row.Title }}
+							</h3>
+						}
+						<!-- Item card layout aligned with POS order-detail (image / noImage). -->
+						@if (row.Kind === 'products') {
+							<div class="product-grid" [class.noImage]="!showItemImage">
+								@for (p of row.Products; track trackByProduct($index, p)) {
+									<div class="table-item">
+										<div class="card" [class.noImage]="!showItemImage">
+											@if (showItemImage) {
+												<div class="item-image" [style.background]="p.ImageColor || 'var(--ion-color-light)'"></div>
+											}
+											<span class="table-name">{{ p.Name }}</span>
+											@if (p.Stock?.length) {
+												<div class="stock-list">
+													@for (s of p.Stock; track s) {
+														<div class="stock-line" [title]="s.WarehouseName + ': ' + formatStock(s)">
+															<span class="wh">{{ s.WarehouseName }}</span>
+															<span class="qty">{{ formatStock(s) }}</span>
+														</div>
+													}
+												</div>
+											}
+											<span class="price">
+												<span class="price-list">
+													{{ formatPrice(p.Price) }}
+													<span class="uom"> /{{ p.UoM }}</span>
+												</span>
+												<ion-button class="add-to-cart-btn" size="small" [title]="qtyOf(p) > 0 ? '' + qtyOf(p) : '+'" (click)="plus(p)">
+													<ion-icon slot="icon-only" name="cart-outline"></ion-icon>
+												</ion-button>
+											</span>
+										</div>
 									</div>
-								</div>
-								<span class="price">
-									<span class="price-list">
-										{{ formatPrice(p.Price) }}
-										<span class="uom"> /{{ p.UoM }}</span>
-									</span>
-									<ion-button
-										class="add-to-cart-btn"
-										size="small"
-										[title]="qtyOf(p) > 0 ? '' + qtyOf(p) : '+'"
-										(click)="plus(p)"
-									>
-										<ion-icon slot="icon-only" name="cart-outline"></ion-icon>
-									</ion-button>
-								</span>
+								}
 							</div>
-						</div>
+						}
 					</div>
-				</div>
+				}
 			</app-virtual-viewport>
-			<div class="empty-hint" *ngIf="!rows.length">
-				{{ 'No products found' | translate }}
-			</div>
+			@if (!rows.length) {
+				<div class="empty-hint">
+					{{ 'No products found' | translate }}
+				</div>
+			}
 		</div>
 	</div>
 </ion-content>

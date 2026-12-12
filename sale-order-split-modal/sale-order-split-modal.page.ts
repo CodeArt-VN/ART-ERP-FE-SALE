@@ -1,14 +1,10 @@
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	CRM_ContactProvider,
-	SALE_OrderDetailProvider,
-	WMS_ItemProvider,
-} from 'src/app/services/static/services.service';
+import { CRM_ContactProvider, SALE_OrderDetailProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
@@ -19,6 +15,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-sale-order-split-modal',
 	templateUrl: './sale-order-split-modal.page.html',
 	styleUrls: ['./sale-order-split-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrderSplitModalPage extends PageBase {
@@ -167,7 +164,6 @@ export class SaleOrderSplitModalPage extends PageBase {
 
 	splitOrder() {
 		let publishEventCode = this.pageConfig.pageName;
-		
 
 		return new Promise((resolve, reject) => {
 			if (!this.item.Ids.length || !this.item.IDContact) {
@@ -178,7 +174,8 @@ export class SaleOrderSplitModalPage extends PageBase {
 				if (!this.item.IDBranch) {
 					this.item.IDBranch = this.env.selectedBranch;
 				}
-				this.pageProvider.mergeOrders(this.item)
+				this.pageProvider
+					.mergeOrders(this.item)
 					.then((savedItem: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });
@@ -381,7 +378,6 @@ export class SaleOrderSplitModalPage extends PageBase {
 
 	splitSaleOrder() {
 		let publishEventCode = this.pageConfig.pageName;
-		
 
 		return new Promise((resolve, reject) => {
 			if (!this.isCanSplit) {
@@ -392,7 +388,8 @@ export class SaleOrderSplitModalPage extends PageBase {
 				if (!this.item.IDBranch) {
 					this.item.IDBranch = this.env.selectedBranch;
 				}
-				this.pageProvider.splitOrder(this.item)
+				this.pageProvider
+					.splitOrder(this.item)
 					.then((savedItem: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });

@@ -15,7 +15,7 @@ describe('sale order line item label', () => {
 
 	it('fills an empty selected name when search returns the item', () => {
 		const selected = [{ Id: 44, Code: '', Name: '', UoMs: [] }];
-		const lines = [{ IDItem: 44, ItemName: '', ItemCode: '' }];
+		const lines: any[] = [{ IDItem: 44, ItemName: '', ItemCode: '' }];
 
 		applySearchedItems(lines, selected, [{ Id: 44, Code: 'SP01', Name: 'Sữa', UoMs: [{ Id: 1, Name: 'Bịch' }] }]);
 

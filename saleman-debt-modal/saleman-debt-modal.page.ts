@@ -1,12 +1,10 @@
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	HRM_StaffProvider,
-} from 'src/app/services/static/services.service';
+import { HRM_StaffProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { concat, of, Subject } from 'rxjs';
@@ -17,6 +15,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-saleman-debt-modal',
 	templateUrl: './saleman-debt-modal.page.html',
 	styleUrls: ['./saleman-debt-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SalemanDebtModalPage extends PageBase {
@@ -105,7 +104,6 @@ export class SalemanDebtModalPage extends PageBase {
 
 	createReceipt() {
 		let publishEventCode = this.pageConfig.pageName;
-		
 
 		return new Promise((resolve, reject) => {
 			if (!this.item.IDOwner || !this.item.Amount) {
@@ -119,7 +117,8 @@ export class SalemanDebtModalPage extends PageBase {
 				//     this.modalController.dismiss(this.item);
 				// }, 0);
 
-				this.pageProvider.createReceipt(this.item)
+				this.pageProvider
+					.createReceipt(this.item)
 					.then((resp: any) => {
 						if (publishEventCode) {
 							this.env.publishEvent({ Code: publishEventCode });

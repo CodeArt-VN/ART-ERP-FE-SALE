@@ -37,26 +37,31 @@
 							placeholder="{{'Search for name, code or phone number' | translate}}"
 						>
 							<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-								<div *ngIf="i">
+								@if (i) {
+								<div>
 									<div>
 										<span [ngOptionHighlight]="search">{{i.FullName}}</span>
 									</div>
 									<small
 										>#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Code}}</span></b>
-										<span *ngIf="i.Phone">
+										@if (i.Phone) {
+										<span>
 											| {{'Telephone' | translate}}:
 											<b [ngOptionHighlight]="search">{{i.Phone}}</b></span
-										></small
+										>
+										}</small
 									>
 								</div>
+								}
 							</ng-template>
 						</ng-select>
 					</div>
 
 					<div class="c-control">
 						<label class="c-label" for="Amount"
-							>{{'Amount paid' | translate}}
-							<span *ngIf="selectedOrders.length"> {{'for' | translate}} {{selectedOrders.length}} {{'Debt note' | translate}}</span></label
+							>{{'Amount paid' | translate}} @if (selectedOrders.length) {
+							<span> {{'for' | translate}} {{selectedOrders.length}} {{'Debt note' | translate}}</span>
+							}</label
 						>
 						<input
 							type="tel"

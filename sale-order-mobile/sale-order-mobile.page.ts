@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
-import { Component } from '@angular/core';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { BarcodeScannerService } from 'src/app/services/util/barcode-scanner.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -15,6 +15,7 @@ import { SaleOrderSplitModalPage } from '../sale-order-split-modal/sale-order-sp
 	selector: 'app-sale-order-mobile',
 	templateUrl: 'sale-order-mobile.page.html',
 	styleUrls: ['sale-order-mobile.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class SaleOrderMobilePage extends PageBase {
@@ -305,12 +306,12 @@ export class SaleOrderMobilePage extends PageBase {
 						cssClass: 'danger-btn',
 						handler: () => {
 							let publishEventCode = this.pageConfig.pageName;
-							
 
 							if (this.submitAttempt == false) {
 								this.submitAttempt = true;
 
-								this.pageProvider.submitSalesmanOrdersForApproval(null)
+								this.pageProvider
+									.submitSalesmanOrdersForApproval(null)
 									.then((savedItem: any) => {
 										if (publishEventCode) {
 											this.env.publishEvent({

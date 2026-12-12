@@ -1,20 +1,25 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button (click)="export()" *ngIf="pageConfig.canExport && item?.Id" title="{{'Export' | translate}}">
+		@if (pageConfig.canExport && item?.Id) {
+		<ion-button (click)="export()" title="{{'Export' | translate}}">
 			<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 		</ion-button>
-		<ion-button (click)="importClick()" *ngIf="pageConfig.canEdit && item?.Id" title="{{'Import product' | translate}}">
+		} @if (pageConfig.canEdit && item?.Id) {
+		<ion-button (click)="importClick()" title="{{'Import product' | translate}}">
 			<ion-icon slot="icon-only" name="cloud-upload-outline"></ion-icon>
 		</ion-button>
-		<ion-button (click)="closeOrder()" title="Finalize banquet" *ngIf="pageConfig.canCloseOrder && id">
+		} @if (pageConfig.canCloseOrder && id) {
+		<ion-button (click)="closeOrder()" title="Finalize banquet">
 			<ion-icon slot="icon-only" name="bag-check-outline"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<div id="order-detail-page" style="position: absolute"></div>
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -24,24 +29,22 @@
 						</ion-list-header>
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="4">
-						<div class="c-control" *ngIf="item.Id">
+						@if (item.Id) {
+						<div class="c-control">
 							<label class="c-label" for="Id"># Id</label>
 							<input class="c-input" id="Id" formControlName="Id" type="number" />
 						</div>
-
+						}
 						<div class="c-control">
 							<label class="c-label" for="IDAddress"
 								>{{'Customer' | translate}}
 								<small>#{{item.IDContact}}</small>
-								<span
-									*ngIf="!formGroup.controls.IDAddress.valid && !formGroup.controls.IDAddress.pending && (formGroup.controls.IDAddress.dirty || submitAttempt)"
-									ion-text
-									color="danger"
-									>(*)</span
-								>
+								@if (!formGroup.controls.IDAddress.valid && !formGroup.controls.IDAddress.pending && (formGroup.controls.IDAddress.dirty || submitAttempt)) {
+								<span ion-text color="danger">(*)</span>
+								}
 							</label>
+							@if (item.Id && item.IDContact && !item.IDAddress) {
 							<ng-select
-								*ngIf="item.Id && item.IDContact && !item.IDAddress"
 								class="c-input"
 								(change)="changedIDAddress($event)"
 								#IDContact
@@ -57,22 +60,25 @@
 							>
 								<ng-template ng-label-tmp let-i="item"> {{i.Name}} </ng-template>
 								<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-									<div *ngIf="i">
+									@if (i) {
+									<div>
 										<div>
 											<span [ngOptionHighlight]="search">{{i.Name}}</span>
-											<span *ngIf="i.WorkPhone">
+											@if (i.WorkPhone) {
+											<span>
 												|
 												<small>
 													<b [ngOptionHighlight]="search">{{i.WorkPhone}}</b>
 												</small></span
 											>
+											}
 										</div>
 									</div>
+									}
 								</ng-template>
 							</ng-select>
-
+							} @if (!item.Id || item.IDAddress) {
 							<ng-select
-								*ngIf="!item.Id || item.IDAddress"
 								class="c-input"
 								(change)="changedIDAddress($event)"
 								#IDAddress
@@ -87,51 +93,71 @@
 								placeholder="{{'Search for name, code or phone number' | translate}}"
 							>
 								<ng-template ng-label-tmp let-i="item" let-a="item.Address">
-									{{i.Name}}
-									<small *ngIf="a">
-										<span *ngIf="a.AddressLine1"> | {{a.AddressLine1}}</span>
-										<span *ngIf="a.Ward">, {{a.Ward}}</span>
-										<span *ngIf="a.District">, {{a.District}}</span>
-										<span *ngIf="a.Province">, {{a.Province}}</span>
+									{{i.Name}} @if (a) {
+									<small>
+										@if (a.AddressLine1) {
+										<span> | {{a.AddressLine1}}</span>
+										} @if (a.Ward) {
+										<span>, {{a.Ward}}</span>
+										} @if (a.District) {
+										<span>, {{a.District}}</span>
+										} @if (a.Province) {
+										<span>, {{a.Province}}</span>
+										}
 									</small>
+									}
 								</ng-template>
 								<ng-template ng-option-tmp let-i="item" let-a="item.Address" let-search="searchTerm">
-									<div *ngIf="i">
+									@if (i) {
+									<div>
 										<div>
 											<span [ngOptionHighlight]="search">{{i.Name}}</span>
-											<span *ngIf="i.WorkPhone">
+											@if (i.WorkPhone) {
+											<span>
 												|
 												<small>
 													<b [ngOptionHighlight]="search">{{i.WorkPhone}}</b>
 												</small></span
 											>
+											}
 										</div>
-										<small *ngIf="a">
-											<b *ngIf="i.Code"><span class="important" [ngOptionHighlight]="search">{{i.Code}}</span></b>
-											<span *ngIf="a.AddressLine1"> | {{a.AddressLine1}}</span>
-											<span *ngIf="a.Ward">, {{a.Ward}}</span>
-											<span *ngIf="a.District">, {{a.District}}</span>
-											<span *ngIf="a.Province">, {{a.Province}}</span>
-											<br *ngIf="a.AddressLine2 || a.Contact" />
-											<span *ngIf="a.AddressLine2">{{a.AddressLine2}}</span>
-											<span *ngIf="a.Contact"> | {{'Contact' | translate}}: {{a.Contact}}</span>
-											<span *ngIf="a.Phone1"> - {{a.Phone1}}</span>
-											<span *ngIf="a.Phone2"> - {{a.Phone2}}</span>
+										@if (a) {
+										<small>
+											@if (i.Code) {
+											<b><span class="important" [ngOptionHighlight]="search">{{i.Code}}</span></b>
+											} @if (a.AddressLine1) {
+											<span> | {{a.AddressLine1}}</span>
+											} @if (a.Ward) {
+											<span>, {{a.Ward}}</span>
+											} @if (a.District) {
+											<span>, {{a.District}}</span>
+											} @if (a.Province) {
+											<span>, {{a.Province}}</span>
+											} @if (a.AddressLine2 || a.Contact) {
+											<br />
+											} @if (a.AddressLine2) {
+											<span>{{a.AddressLine2}}</span>
+											} @if (a.Contact) {
+											<span> | {{'Contact' | translate}}: {{a.Contact}}</span>
+											} @if (a.Phone1) {
+											<span> - {{a.Phone1}}</span>
+											} @if (a.Phone2) {
+											<span> - {{a.Phone2}}</span>
+											}
 										</small>
+										}
 									</div>
+									}
 								</ng-template>
 							</ng-select>
+							}
 						</div>
-
 						<div class="c-control">
 							<label class="c-label" for="OriginalTotalAfterTax"
-								>{{'Total amount' | translate}}
-								<span
-									*ngIf="!formGroup.controls.OriginalTotalAfterTax.valid && !formGroup.controls.OriginalTotalAfterTax.pending && (formGroup.controls.OriginalTotalAfterTax.dirty || submitAttempt)"
-									ion-text
-									color="danger"
-									>(*)</span
-								>
+								>{{'Total amount' | translate}} @if (!formGroup.controls.OriginalTotalAfterTax.valid && !formGroup.controls.OriginalTotalAfterTax.pending &&
+								(formGroup.controls.OriginalTotalAfterTax.dirty || submitAttempt)) {
+								<span ion-text color="danger">(*)</span>
+								}
 							</label>
 							<input
 								(change)="saveChange()"
@@ -145,8 +171,8 @@
 								type="text"
 							/>
 						</div>
-
-						<div class="c-control" *ngIf="item.OriginalTotalAfterDiscountFromSalesman != item.OriginalTotalAfterDiscount">
+						@if (item.OriginalTotalAfterDiscountFromSalesman != item.OriginalTotalAfterDiscount) {
+						<div class="c-control">
 							<label class="c-label" for="OriginalTotalAfterDiscountFromSalesman">{{'Total amount paid' | translate}}</label>
 							<input
 								[disabled]="true"
@@ -161,23 +187,21 @@
 								type="text"
 							/>
 						</div>
+						}
 					</ion-col>
 					<ion-col size="12" size-sm size-xl="4">
-						<div class="c-control" *ngIf="item.Id">
+						@if (item.Id) {
+						<div class="c-control">
 							<label class="c-label">{{'Order created date' | translate}}</label>
-
 							<span class="c-input disable">{{item.OrderDateText}}</span>
 						</div>
-
+						}
 						<div class="c-control">
 							<label class="c-label" for="ProductWeight"
-								>{{'Weight' | translate}}
-								<span
-									*ngIf="!formGroup.controls.ProductWeight.valid && !formGroup.controls.ProductWeight.pending && (formGroup.controls.ProductWeight.dirty || submitAttempt)"
-									ion-text
-									color="danger"
-									>(*)</span
-								>
+								>{{'Weight' | translate}} @if (!formGroup.controls.ProductWeight.valid && !formGroup.controls.ProductWeight.pending &&
+								(formGroup.controls.ProductWeight.dirty || submitAttempt)) {
+								<span ion-text color="danger">(*)</span>
+								}
 							</label>
 							<input
 								readonly
@@ -191,19 +215,15 @@
 								suffix=" kg"
 							/>
 						</div>
-
 						<div class="c-control">
 							<label class="c-label" for="ProductDimensions"
-								>{{'Volume' | translate}}
-								<ion-text color="primary" *ngIf="item.ProductDimensionsM">{{item.ProductDimensionsM}} m³</ion-text>
-								<span
-									*ngIf="!formGroup.controls.ProductDimensions.valid && !formGroup.controls.ProductDimensions.pending && (formGroup.controls.ProductDimensions.dirty || submitAttempt)"
-									ion-text
-									color="danger"
-									>(*)</span
-								>
+								>{{'Volume' | translate}} @if (item.ProductDimensionsM) {
+								<ion-text color="primary">{{item.ProductDimensionsM}} m³</ion-text>
+								} @if (!formGroup.controls.ProductDimensions.valid && !formGroup.controls.ProductDimensions.pending && (formGroup.controls.ProductDimensions.dirty
+								|| submitAttempt)) {
+								<span ion-text color="danger">(*)</span>
+								}
 							</label>
-
 							<input
 								readonly
 								class="c-input"
@@ -216,12 +236,10 @@
 								suffix=" cm³"
 							/>
 						</div>
-
 						<!-- <div class="c-control">
-                            <label class="c-label" for=""></label>
-                            <ion-button *ngIf="!item.Id && pageConfig.canAdd" expand="block" (click)="saveChange()" [disabled]="!formGroup.dirty">{{'add-order' | translate}}</ion-button>
+                          <label class="c-label" for=""></label>
+                          <ion-button *ngIf="!item.Id && pageConfig.canAdd" expand="block" (click)="saveChange()" [disabled]="!formGroup.dirty">{{'add-order' | translate}}</ion-button>
                         </div> -->
-
 						<div class="c-control ion-text-right">
 							<ion-button
 								size="small"
@@ -259,24 +277,19 @@
 						</div>
 					</ion-col>
 				</ion-row>
-
 				<!-- <ion-row class="hr-group">
                     <ion-col size="12" size-sm="12" size-md="12" size-xl="3">
-                        <ion-list-header class="ion-no-padding">
-                            <ion-label color="primary">{{'item-information-title' | translate}}</ion-label>
-                        </ion-list-header>
+                      <ion-list-header class="ion-no-padding">
+                        <ion-label color="primary">{{'item-information-title' | translate}}</ion-label>
+                      </ion-list-header>
                     </ion-col>
                     <ion-col size="12" size-sm size-xl="4">
-                        
-
                     </ion-col>
                     <ion-col size="12" size-sm size-xl="4">
-                        
                     </ion-col>
-                </ion-row> -->
+                  </ion-row> -->
 			</form>
 		</ion-grid>
-
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
@@ -291,9 +304,9 @@
 					</ion-segment-button>
 				</ion-segment>
 			</ion-toolbar>
-
 			<div>
-				<div *ngIf="segmentView == 's1'">
+				@if (segmentView == 's1') {
+				<div>
 					<div class="table-contain">
 						<section class="table" style="min-width: 1550px">
 							<header class="bold">
@@ -301,14 +314,13 @@
 								<div class="col-name cell">{{'Product' | translate}}</div>
 								<div class="col-uom cell">{{'Unit' | translate}}</div>
 								<div class="col-qty cell">{{'Quantity' | translate}}</div>
-								<div class="col-discount cell" title="{{'Discount from vendor' | translate}}" *ngIf="pageConfig.canUseDiscountFromVendor">
-									{{'Discount 1' | translate}}
-								</div>
-								<div class="col-discount cell" title="{{'Discount from distributor' | translate}}" *ngIf="pageConfig.canUseDiscountFromDistributor">
-									{{'Discount 2' | translate}}
-								</div>
-
-								<div class="col-promotion cell" title="{{'Promotion goods' | translate}}" *ngIf="pageConfig.canUsePromotionItem">{{'Promotion' | translate}}</div>
+								@if (pageConfig.canUseDiscountFromVendor) {
+								<div class="col-discount cell" title="{{'Discount from vendor' | translate}}">{{'Discount 1' | translate}}</div>
+								} @if (pageConfig.canUseDiscountFromDistributor) {
+								<div class="col-discount cell" title="{{'Discount from distributor' | translate}}">{{'Discount 2' | translate}}</div>
+								} @if (pageConfig.canUsePromotionItem) {
+								<div class="col-promotion cell" title="{{'Promotion goods' | translate}}">{{'Promotion' | translate}}</div>
+								}
 								<div class="col-discount cell" title="{{'Discount per product' | translate}}">{{'Discount/product' | translate}}</div>
 								<div class="col-discount cell" title="{{'= [%discount] * [value before discount]' | translate}}">{{'Discount by group' | translate}}</div>
 								<div class="col-discount cell" title="{{'= [Discount /product] + [Group discount]' | translate}}">{{'Discount by line' | translate}}</div>
@@ -317,22 +329,25 @@
 								</div>
 								<div class="col-price cell">{{'Unit price' | translate}}</div>
 								<div class="col-total cell">{{'Amount' | translate}}</div>
-								<div class="col-discount cell" title="{{'Discount from saleman' | translate}}" *ngIf="pageConfig.canUseDiscountFromSalesman">
-									{{'Discount from saleman' | translate}}
-								</div>
-								<div class="col-discount cell" title="{{'Unit price after salesman discount' | translate}}" *ngIf="pageConfig.canUseDiscountFromSalesman">
+								@if (pageConfig.canUseDiscountFromSalesman) {
+								<div class="col-discount cell" title="{{'Discount from saleman' | translate}}">{{'Discount from saleman' | translate}}</div>
+								} @if (pageConfig.canUseDiscountFromSalesman) {
+								<div class="col-discount cell" title="{{'Unit price after salesman discount' | translate}}">
 									{{'Unit price' | translate}} <br />
 									{{'(after salesman discount)' | translate}}
 								</div>
-								<div class="col-total cell" title="{{'[Customer pays] = [Total amount] - [Discount 3]' | translate}}" *ngIf="pageConfig.canUseDiscountFromSalesman">
-									{{'Customers payable' | translate}}
-								</div>
+								} @if (pageConfig.canUseDiscountFromSalesman) {
+								<div class="col-total cell" title="{{'[Customer pays] = [Total amount] - [Discount 3]' | translate}}">{{'Customers payable' | translate}}</div>
+								}
 								<div class="col-price cell">{{'VAT(%)' | translate}}</div>
-								<div *ngIf="pageConfig.SOIsShowOrderDetailRemark" class="col-remark cell">Remark</div>
-								<div class="col-del cell" *ngIf="pageConfig.canEdit"></div>
+								@if (pageConfig.SOIsShowOrderDetailRemark) {
+								<div class="col-remark cell">Remark</div>
+								} @if (pageConfig.canEdit) {
+								<div class="col-del cell"></div>
+								}
 							</header>
-
-							<div class="row" *ngFor="let i of item.OrderLines; let idx = index;">
+							@for (i of item.OrderLines; track i; let idx = $index) {
+							<div class="row">
 								<div class="col-id cell">{{idx+1}}</div>
 								<div class="col-name cell">
 									<ng-select
@@ -350,11 +365,13 @@
 										placeholder="{{'Search for name, code or phone number' | translate}}"
 									>
 										<ng-template ng-label-tmp let-selected="item">
-											<b *ngIf="selected?.Code || i.ItemCode" [title]="selected?.Id || i.IDItem">{{ selected?.Code || i.ItemCode }}</b>
-											{{ selected?.Name || i.ItemName }}
+											@if (selected?.Code || i.ItemCode) {
+											<b [title]="selected?.Id || i.IDItem">{{ selected?.Code || i.ItemCode }}</b>
+											} {{ selected?.Name || i.ItemName }}
 										</ng-template>
 										<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-											<div *ngIf="i">
+											@if (i) {
+											<div>
 												<div>
 													<span [ngOptionHighlight]="search">{{i.Name}}</span>
 												</div>
@@ -362,27 +379,25 @@
 													>#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Code}}</span></b></small
 												>
 											</div>
+											}
 										</ng-template>
 									</ng-select>
 								</div>
 								<div class="col-uom cell">
-									<select
-										[disabled]="!pageConfig.canEdit || submitAttempt"
-										class="c-input c-dropdown"
-										(change)="changedItemUoM(i)"
-										[(ngModel)]="i.IDUoM"
-										*ngIf="i._itemData && i._itemData.UoMs.length"
-									>
+									@if (i._itemData && i._itemData.UoMs.length) {
+									<select [disabled]="!pageConfig.canEdit || submitAttempt" class="c-input c-dropdown" (change)="changedItemUoM(i)" [(ngModel)]="i.IDUoM">
 										<option value="">{{'Select unit' | translate}}</option>
-										<option [disabled]="t.Flag" *ngFor="let t of i._itemData.UoMs" [value]="t.Id">{{t.Name}}</option>
+										@for (t of i._itemData.UoMs; track t) {
+										<option [disabled]="t.Flag" [value]="t.Id">{{t.Name}}</option>
+										}
 									</select>
+									}
 								</div>
-
 								<div [ngClass]="{disable: !pageConfig.canEdit}" class="col-qty cell">
+									@if (i._itemData && i._itemData.UoMs.length && i.IDUoM) {
 									<input
 										[readonly]="!pageConfig.canEdit || submitAttempt"
 										(focus)="$event.target.select()"
-										*ngIf="i._itemData && i._itemData.UoMs.length && i.IDUoM"
 										(change)="changedItemUoM(i)"
 										class="c-input"
 										type="number"
@@ -390,14 +405,16 @@
 										[max]="i._UoM?i._UoM.MaxQuantity:999999999999999999"
 										step="1"
 										[(ngModel)]="i.Quantity"
-										onkeydown="return event.keyCode !== 190"
+										onkeydown="return event.keyCode !== 190;"
 									/>
+									}
 								</div>
-								<div [ngClass]="{disable: !pageConfig.canEdit || i.IsPromotionItem}" class="col-discount cell" *ngIf="pageConfig.canUseDiscountFromVendor">
+								@if (pageConfig.canUseDiscountFromVendor) {
+								<div [ngClass]="{disable: !pageConfig.canEdit || i.IsPromotionItem}" class="col-discount cell">
+									@if (i.Quantity) {
 									<input
 										[readonly]="!pageConfig.canEdit || i.IsPromotionItem || submitAttempt"
 										(focus)="$event.target.select()"
-										*ngIf="i.Quantity"
 										(change)="changedItemUoM(i)"
 										class="c-input"
 										mask="separator.2"
@@ -405,12 +422,14 @@
 										[allowNegativeNumbers]="true"
 										[(ngModel)]="i.OriginalDiscount1"
 									/>
+									}
 								</div>
-								<div [ngClass]="{disable: !pageConfig.canEdit || i.IsPromotionItem}" class="col-discount cell" *ngIf="pageConfig.canUseDiscountFromDistributor">
+								} @if (pageConfig.canUseDiscountFromDistributor) {
+								<div [ngClass]="{disable: !pageConfig.canEdit || i.IsPromotionItem}" class="col-discount cell">
+									@if (i.Quantity) {
 									<input
 										[readonly]="!pageConfig.canEdit || i.IsPromotionItem || submitAttempt"
 										(focus)="$event.target.select()"
-										*ngIf="i.Quantity"
 										(change)="changedItemUoM(i)"
 										class="c-input"
 										mask="separator.2"
@@ -418,9 +437,10 @@
 										[allowNegativeNumbers]="true"
 										[(ngModel)]="i.OriginalDiscount2"
 									/>
+									}
 								</div>
-
-								<div [ngClass]="{disable: !pageConfig.canEdit}" class="col-promotion cell" *ngIf="pageConfig.canUsePromotionItem">
+								} @if (pageConfig.canUsePromotionItem) {
+								<div [ngClass]="{disable: !pageConfig.canEdit}" class="col-promotion cell">
 									<input
 										[disabled]="!pageConfig.canEdit || submitAttempt"
 										(change)="changeIsPromotion(i);"
@@ -429,7 +449,7 @@
 										type="checkbox"
 									/>
 								</div>
-
+								}
 								<div class="col-discount cell disable">
 									<input
 										class="c-input"
@@ -482,7 +502,6 @@
 										[(ngModel)]="i.UoMPrice"
 									/>
 								</div>
-
 								<div class="col-total cell disable">
 									<input
 										class="c-input"
@@ -493,10 +512,10 @@
 										[(ngModel)]="i.OriginalTotalAfterDiscount"
 									/>
 								</div>
-
-								<div class="col-discount cell" [ngClass]="{disable: !pageConfig.canEdit}" *ngIf="pageConfig.canUseDiscountFromSalesman">
+								@if (pageConfig.canUseDiscountFromSalesman) {
+								<div class="col-discount cell" [ngClass]="{disable: !pageConfig.canEdit}">
+									@if (i.Quantity && !i.IsPromotionItem) {
 									<input
-										*ngIf="i.Quantity && !i.IsPromotionItem"
 										[readonly]="!(pageConfig.canEdit || (pageConfig.canUseDiscountFromSalesman && item.Status == 'Submitted')) || submitAttempt || i.IsPromotionItem"
 										(focus)="$event.target.select()"
 										(change)="changedItemUoM(i)"
@@ -506,13 +525,14 @@
 										[allowNegativeNumbers]="i.IsPromotionItem"
 										[(ngModel)]="i.OriginalDiscountFromSalesman"
 									/>
+									}
 								</div>
-
-								<div class="col-discount cell" [ngClass]="{disable: !pageConfig.canEdit}" *ngIf="pageConfig.canUseDiscountFromSalesman">
+								} @if (pageConfig.canUseDiscountFromSalesman) {
+								<div class="col-discount cell" [ngClass]="{disable: !pageConfig.canEdit}">
+									@if (i.Quantity) {
 									<input
 										[readonly]="!(pageConfig.canEdit || (pageConfig.canUseDiscountFromSalesman && item.Status == 'Submitted')) || submitAttempt"
 										(focus)="$event.target.select()"
-										*ngIf="i.Quantity"
 										(change)="changedSalesmanPrice(i)"
 										class="c-input"
 										mask="separator.2"
@@ -520,13 +540,14 @@
 										[allowNegativeNumbers]="false"
 										[(ngModel)]="i.SalesmanPrice"
 									/>
+									}
 								</div>
-
-								<div class="col-total cell" [ngClass]="{disable: !pageConfig.canEdit}" *ngIf="pageConfig.canUseDiscountFromSalesman">
+								} @if (pageConfig.canUseDiscountFromSalesman) {
+								<div class="col-total cell" [ngClass]="{disable: !pageConfig.canEdit}">
+									@if (i.Quantity) {
 									<input
 										[readonly]="!(pageConfig.canEdit || (pageConfig.canUseDiscountFromSalesman && item.Status == 'Submitted')) || submitAttempt"
 										(focus)="$event.target.select()"
-										*ngIf="i.Quantity"
 										(change)="changedOriginalTotalAfterDiscountFromSalesman(i)"
 										class="c-input"
 										mask="separator.2"
@@ -534,33 +555,42 @@
 										[allowNegativeNumbers]="false"
 										[(ngModel)]="i.OriginalTotalAfterDiscountFromSalesman"
 									/>
+									}
 								</div>
-
+								}
 								<div class="col-price cell">
 									<input class="c-input" [disabled]="true" mask="separator.2" thousandSeparator="," [allowNegativeNumbers]="true" [(ngModel)]="i.TaxRate" />
 								</div>
-								<div class="col-remark cell" *ngIf="pageConfig.SOIsShowOrderDetailRemark">
+								@if (pageConfig.SOIsShowOrderDetailRemark) {
+								<div class="col-remark cell">
 									<input [readonly]="!pageConfig.canEdit" [(ngModel)]="i.Remark" class="c-input" (change)="saveChange()" />
 								</div>
-								<div class="col-del cell" *ngIf="pageConfig.canEdit" (click)="deleteOrderLine(i)">
+								} @if (pageConfig.canEdit) {
+								<div class="col-del cell" (click)="deleteOrderLine(i)">
 									<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
 								</div>
+								}
 							</div>
-
-							<div class="row" *ngIf="item.Id && item?.OrderLines?.length > 1">
-								<div class="col-id cell" *ngIf="pageConfig.canEdit" (click)="addOrderLine()">
+							} @if (item.Id && item?.OrderLines?.length > 1) {
+							<div class="row">
+								@if (pageConfig.canEdit) {
+								<div class="col-id cell" (click)="addOrderLine()">
 									<ion-icon class="min-btn" title="{{'Add product' | translate}}" name="add-circle-outline"></ion-icon>
 								</div>
-								<div class="col-id cell" *ngIf="!pageConfig.canEdit"></div>
+								} @if (!pageConfig.canEdit) {
+								<div class="col-id cell"></div>
+								}
 								<div class="col-name cell">
-									<b (click)="addOrderLine()" *ngIf="pageConfig.canEdit">{{'Add product' | translate}}</b>
+									@if (pageConfig.canEdit) {
+									<b (click)="addOrderLine()">{{'Add product' | translate}}</b>
+									}
 								</div>
 								<div class="col-uom cell">
 									<b>{{'Total' | translate}}:</b>
 								</div>
-
 								<div class="col-qty cell"></div>
-								<div class="col-discount cell disable" *ngIf="pageConfig.canUseDiscountFromVendor">
+								@if (pageConfig.canUseDiscountFromVendor) {
+								<div class="col-discount cell disable">
 									<input
 										class="c-input"
 										[disabled]="true"
@@ -570,7 +600,8 @@
 										[ngModel]="item.OriginalDiscount1"
 									/>
 								</div>
-								<div class="col-discount cell disable" *ngIf="pageConfig.canUseDiscountFromDistributor">
+								} @if (pageConfig.canUseDiscountFromDistributor) {
+								<div class="col-discount cell disable">
 									<input
 										class="c-input"
 										[disabled]="true"
@@ -580,8 +611,9 @@
 										[ngModel]="item.OriginalDiscount2"
 									/>
 								</div>
-
-								<div class="col-promotion cell disable" *ngIf="pageConfig.canUsePromotionItem"></div>
+								} @if (pageConfig.canUsePromotionItem) {
+								<div class="col-promotion cell disable"></div>
+								}
 								<div class="col-discount cell disable">
 									<input
 										class="c-input"
@@ -633,8 +665,8 @@
 										[ngModel]="item.OriginalTotalAfterTax"
 									/>
 								</div>
-
-								<div class="col-discount cell disable" *ngIf="pageConfig.canUseDiscountFromSalesman">
+								@if (pageConfig.canUseDiscountFromSalesman) {
+								<div class="col-discount cell disable">
 									<input
 										class="c-input"
 										[disabled]="true"
@@ -644,8 +676,10 @@
 										[ngModel]="item.OriginalDiscountFromSalesman"
 									/>
 								</div>
-								<div class="col-discount cell disable" *ngIf="pageConfig.canUseDiscountFromSalesman"></div>
-								<div class="col-total cell disable" *ngIf="pageConfig.canUseDiscountFromSalesman">
+								} @if (pageConfig.canUseDiscountFromSalesman) {
+								<div class="col-discount cell disable"></div>
+								} @if (pageConfig.canUseDiscountFromSalesman) {
+								<div class="col-total cell disable">
 									<input
 										class="c-input"
 										[disabled]="true"
@@ -655,15 +689,20 @@
 										[ngModel]="item.OriginalTotalAfterDiscountFromSalesman"
 									/>
 								</div>
+								}
 								<div class="col-price cell"></div>
-								<div class="col-remark cell" *ngIf="pageConfig.SOIsShowOrderDetailRemark"></div>
-
-								<div class="col-del cell" *ngIf="pageConfig.canEdit"></div>
+								@if (pageConfig.SOIsShowOrderDetailRemark) {
+								<div class="col-remark cell"></div>
+								} @if (pageConfig.canEdit) {
+								<div class="col-del cell"></div>
+								}
 							</div>
+							}
 						</section>
 					</div>
 					<div class="table-contain">
-						<div class="row" *ngIf="pageConfig.canEdit && item.Id && item?.OrderLines?.length < 2  ">
+						@if (pageConfig.canEdit && item.Id && item?.OrderLines?.length < 2 ) {
+						<div class="row">
 							<div class="cell">
 								<ion-button fill="clear" size="small" (click)="addOrderLine()">
 									<ion-icon slot="start" name="add-circle-outline"></ion-icon>
@@ -671,68 +710,59 @@
 								</ion-button>
 							</div>
 						</div>
+						}
 					</div>
-
 					<!-- <div class="ion-padding">
-
                         <ion-grid fixed *ngIf="OrderLines.controls.length">
-
-                            <form [formGroup]="formGroup">
-                                <ion-row [formGroup]="line" class="hr-group" *ngFor="let line of OrderLines.controls; let idx = index;">
-                                    <ion-col size="12" size-sm="12" size-md="12" size-xl="3">
-                                        <ion-list-header class="ion-no-padding">
-                                            <ion-label color="primary">{{'line-header' | translate}} #{{idx+1}}</ion-label>
-                                        </ion-list-header>
-                                    </ion-col>
-                                    <ion-col size-xs="12" size-sm="12" size-md="6" size-lg="6" size-xl="4">
-
-                                        <div class="c-control">
-                                            <label class="c-label" [for]="'IDItem'+idx">{{'Item' | translate}}
-                                                <span *ngIf="!line.controls.IDItem.valid && !line.controls.IDItem.pending && (line.controls.IDItem.dirty || submitAttempt)" ion-text color="danger">(*)</span>
-                                            </label>
-
-                                            <ng-select class="c-input" (change)="changedIDItem($event)" #IDItem [labelForId]="'IDItem'+idx" formControlName="IDItem" [items]="itemList$ | async" [typeahead]="itemListInput$" [virtualScroll]="true" bindLabel="Name" bindValue="Id" placeholder="{{'item-placeholder' | translate}}">
-                                                <ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-                                                    <div *ngIf="i">
-                                                        <div><span [ngOptionHighlight]="search">{{i.Name}}</span></div>
-                                                        <small>#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Code}}</span></b></small>
-                                                    </div>
-                                                </ng-template>
-                                            </ng-select>
-                                        </div>
-
-                                        <div class="c-control">
-                                            <label class="c-label" [for]="'Quantity'+idx">{{'Quantity' | translate}}
-                                                <span *ngIf="!line.controls.Quantity.valid && !line.controls.Quantity.pending && (line.controls.Quantity.dirty || submitAttempt)" ion-text color="danger">(*)</span>
-                                            </label>
-                                            <input (change)="saveChange()" class="c-input" [id]="'Quantity'+idx" formControlName="Quantity" type="number">
-                                        </div>
-
-                                    </ion-col>
-                                    <ion-col size-xs="6" size-sm="6" size-md="3" size-lg="3" size-xl="2">
-
-                                        <div class="c-control">
-                                            <label class="c-label" [for]="'IDUoM'+idx">{{'id-uom' | translate}}</label>
-                                            <input class="c-input" [id]="'IDUoM'+idx" formControlName="IDUoM">
-                                        </div>
-
-                                    </ion-col>
-                                    <ion-col size-xs="6" size-sm="6" size-md="3" size-lg="3" size-sm size-xl="2">
-                                        <div class="c-control">
-                                            <label class="c-label" [for]="'UoMPrice'+idx">{{'uom-price' | translate}}</label>
-                                            <input class="c-input" [id]="'UoMPrice'+idx" formControlName="UoMPrice" mask="separator.2" thousandSeparator="," [allowNegativeNumbers]="false">
-                                        </div>
-
-                                    </ion-col>
-                                </ion-row>
-                            </form>
-
+                          <form [formGroup]="formGroup">
+                            <ion-row [formGroup]="line" class="hr-group" *ngFor="let line of OrderLines.controls; let idx = index;">
+                              <ion-col size="12" size-sm="12" size-md="12" size-xl="3">
+                                <ion-list-header class="ion-no-padding">
+                                  <ion-label color="primary">{{'line-header' | translate}} #{{idx+1}}</ion-label>
+                                </ion-list-header>
+                              </ion-col>
+                              <ion-col size-xs="12" size-sm="12" size-md="6" size-lg="6" size-xl="4">
+                                <div class="c-control">
+                                  <label class="c-label" [for]="'IDItem'+idx">{{'Item' | translate}}
+                                    <span *ngIf="!line.controls.IDItem.valid && !line.controls.IDItem.pending && (line.controls.IDItem.dirty || submitAttempt)" ion-text color="danger">(*)</span>
+                                  </label>
+                                  <ng-select class="c-input" (change)="changedIDItem($event)" #IDItem [labelForId]="'IDItem'+idx" formControlName="IDItem" [items]="itemList$ | async" [typeahead]="itemListInput$" [virtualScroll]="true" bindLabel="Name" bindValue="Id" placeholder="{{'item-placeholder' | translate}}">
+                                    <ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+                                      <div *ngIf="i">
+                                        <div><span [ngOptionHighlight]="search">{{i.Name}}</span></div>
+                                        <small>#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Code}}</span></b></small>
+                                      </div>
+                                    </ng-template>
+                                  </ng-select>
+                                </div>
+                                <div class="c-control">
+                                  <label class="c-label" [for]="'Quantity'+idx">{{'Quantity' | translate}}
+                                    <span *ngIf="!line.controls.Quantity.valid && !line.controls.Quantity.pending && (line.controls.Quantity.dirty || submitAttempt)" ion-text color="danger">(*)</span>
+                                  </label>
+                                  <input (change)="saveChange()" class="c-input" [id]="'Quantity'+idx" formControlName="Quantity" type="number">
+                                </div>
+                              </ion-col>
+                              <ion-col size-xs="6" size-sm="6" size-md="3" size-lg="3" size-xl="2">
+                                <div class="c-control">
+                                  <label class="c-label" [for]="'IDUoM'+idx">{{'id-uom' | translate}}</label>
+                                  <input class="c-input" [id]="'IDUoM'+idx" formControlName="IDUoM">
+                                </div>
+                              </ion-col>
+                              <ion-col size-xs="6" size-sm="6" size-md="3" size-lg="3" size-sm size-xl="2">
+                                <div class="c-control">
+                                  <label class="c-label" [for]="'UoMPrice'+idx">{{'uom-price' | translate}}</label>
+                                  <input class="c-input" [id]="'UoMPrice'+idx" formControlName="UoMPrice" mask="separator.2" thousandSeparator="," [allowNegativeNumbers]="false">
+                                </div>
+                              </ion-col>
+                            </ion-row>
+                          </form>
                         </ion-grid>
-                    </div> -->
+                      </div> -->
 				</div>
-				<div *ngIf="segmentView == 's2'"></div>
-
-				<div *ngIf="segmentView == 's3'">
+				} @if (segmentView == 's2') {
+				<div></div>
+				} @if (segmentView == 's3') {
+				<div>
 					<div class="ion-padding">
 						<ion-grid fixed>
 							<form [formGroup]="formGroup">
@@ -745,120 +775,98 @@
 									<ion-col size="12" size-sm size-xl="4">
 										<div class="c-control">
 											<label class="c-label" for="Code"
-												>{{'Code' | translate}}
-												<span
-													*ngIf="!formGroup.controls.Code.valid && !formGroup.controls.Code.pending && (formGroup.controls.Code.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Code' | translate}} @if (!formGroup.controls.Code.valid && !formGroup.controls.Code.pending && (formGroup.controls.Code.dirty ||
+												submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<input (change)="saveChange()" class="c-input" id="Code" formControlName="Code" type="text" />
 										</div>
 										<div class="c-control">
 											<label class="c-label" for="Name"
-												>{{'Content' | translate}}
-												<span
-													*ngIf="!formGroup.controls.Name.valid && !formGroup.controls.Name.pending && (formGroup.controls.Name.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Content' | translate}} @if (!formGroup.controls.Name.valid && !formGroup.controls.Name.pending && (formGroup.controls.Name.dirty
+												|| submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<input (change)="saveChange()" class="c-input" id="Name" formControlName="Name" type="text" />
 										</div>
-
 										<app-form-control
 											[field]="{id:'IDTaxInfo', label: 'Invoice required', type : 'select', dataSource: TaxCodeDataSource, bindLabel: '_label', bindValue: 'Id', form : formGroup }"
 											(change)="saveChange()"
 										></app-form-control>
-
 										<app-form-control
 											[field]="{id:'Status', label: 'Order Status', type : 'ng-select', dataSource: statusList, bindLabel: 'Name', bindValue: 'Code', form : formGroup }"
 											(change)="saveChange()"
 										></app-form-control>
-
 										<app-form-control
 											[field]="{id:'Type', label: 'Type', type : 'ng-select', dataSource: typeList, bindLabel: 'Name', bindValue: 'Code', form : formGroup }"
 											(change)="saveChange()"
 										></app-form-control>
-
 										<app-form-control
 											[field]="{id:'SubType', label: 'Sub type', type : 'ng-select', dataSource: subTypeList, bindLabel: 'Name', bindValue: 'Code', form : formGroup }"
 											(change)="saveChange()"
 										></app-form-control>
 									</ion-col>
 									<ion-col size="12" size-sm size-xl="4">
-										<div class="c-control" *ngIf="item.Id">
+										@if (item.Id) {
+										<div class="c-control">
 											<label class="c-label" for="ExpectedDeliveryDate"
-												>Ngày giao hàng dự kiến
-												<span
-													*ngIf="!formGroup.controls.ExpectedDeliveryDate.valid && !formGroup.controls.ExpectedDeliveryDate.pending && (formGroup.controls.ExpectedDeliveryDate.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>Ngày giao hàng dự kiến @if (!formGroup.controls.ExpectedDeliveryDate.valid && !formGroup.controls.ExpectedDeliveryDate.pending &&
+												(formGroup.controls.ExpectedDeliveryDate.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<input (change)="saveChange()" formControlName="ExpectedDeliveryDate" class="c-input" id="ExpectedDeliveryDate" type="datetime-local" />
 										</div>
-
-										<div class="c-control" *ngIf="item.IDOwner">
+										} @if (item.IDOwner) {
+										<div class="c-control">
 											<label class="c-label" for="IDOwner"
-												>{{'Sales staff' | translate}}
-												<span
-													*ngIf="!formGroup.controls.IDOwner.valid && !formGroup.controls.IDOwner.pending && (formGroup.controls.IDOwner.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Sales staff' | translate}} @if (!formGroup.controls.IDOwner.valid && !formGroup.controls.IDOwner.pending &&
+												(formGroup.controls.IDOwner.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<select class="c-input c-dropdown" formControlName="IDOwner">
-												<option *ngIf="saller" [value]="saller.Id">{{saller.FullName}}</option>
+												@if (saller) {
+												<option [value]="saller.Id">{{saller.FullName}}</option>
+												}
 											</select>
 										</div>
-
+										}
 										<div class="c-control">
 											<label class="c-label" for="IDOpportunity"
-												>{{'Deal' | translate}}
-												<span
-													*ngIf="!formGroup.controls.IDOpportunity.valid && !formGroup.controls.IDOpportunity.pending && (formGroup.controls.IDOpportunity.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Deal' | translate}} @if (!formGroup.controls.IDOpportunity.valid && !formGroup.controls.IDOpportunity.pending &&
+												(formGroup.controls.IDOpportunity.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<select class="c-input c-dropdown" formControlName="IDOpportunity">
 												<option [value]="1">Opportunity 1</option>
 											</select>
 										</div>
-
 										<div class="c-control">
 											<label class="c-label" for="IDContract"
-												>{{'Contract' | translate}}
-												<span
-													*ngIf="!formGroup.controls.IDContract.valid && !formGroup.controls.IDContract.pending && (formGroup.controls.IDContract.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Contract' | translate}} @if (!formGroup.controls.IDContract.valid && !formGroup.controls.IDContract.pending &&
+												(formGroup.controls.IDContract.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<select class="c-input c-dropdown" formControlName="IDContract">
 												<option [value]="1">Contract 1</option>
 											</select>
 										</div>
-
 										<div class="c-control">
 											<label class="c-label" for="PaymentMethod"
-												>{{'Payment method' | translate}}
-												<span
-													*ngIf="!formGroup.controls.PaymentMethod.valid && !formGroup.controls.PaymentMethod.pending && (formGroup.controls.PaymentMethod.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Payment method' | translate}} @if (!formGroup.controls.PaymentMethod.valid && !formGroup.controls.PaymentMethod.pending &&
+												(formGroup.controls.PaymentMethod.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<select (change)="saveChange()" class="c-input c-dropdown" formControlName="PaymentMethod">
-												<option *ngFor="let t of paymentMethodList" [value]="t.Code">{{t.Name}}</option>
+												@for (t of paymentMethodList; track t) {
+												<option [value]="t.Code">{{t.Name}}</option>
+												}
 											</select>
 										</div>
 									</ion-col>
@@ -879,7 +887,6 @@
 										<label class="c-label">{{'Route' | translate}} </label>
 										<input readonly class="c-input" [(ngModel)]="billOfLanding.Route" [ngModelOptions]="{standalone: true}" type="text" />
 									</div>
-
 									<div class="c-control">
 										<label class="c-label">{{'Shipper' | translate}} </label>
 										<input readonly class="c-input" [(ngModel)]="billOfLanding.Route" [ngModelOptions]="{standalone: true}" type="text" />
@@ -909,9 +916,9 @@
 										></textarea>
 									</div>
 									<!-- <div class="c-control">
-                                        <label class="c-label">{{'shipping-address-remark' | translate}}</label>
-                                        <textarea readonly class="c-input" [(ngModel)]="billOfLanding.ShippingAddressRemark" [ngModelOptions]="{standalone: true}" type="textarea"></textarea>
-                                    </div> -->
+                                            <label class="c-label">{{'shipping-address-remark' | translate}}</label>
+                                            <textarea readonly class="c-input" [(ngModel)]="billOfLanding.ShippingAddressRemark" [ngModelOptions]="{standalone: true}" type="textarea"></textarea>
+                                          </div> -->
 								</ion-col>
 							</ion-row>
 							<ion-row class="hr-group">
@@ -935,7 +942,6 @@
 											type="text"
 										/>
 									</div>
-
 									<div class="c-control">
 										<label class="c-label">{{'Received' | translate}} </label>
 										<input
@@ -950,7 +956,6 @@
 											type="text"
 										/>
 									</div>
-
 									<div class="c-control">
 										<label class="c-label">{{'Remaining debt' | translate}} </label>
 										<input
@@ -965,7 +970,6 @@
 											type="text"
 										/>
 									</div>
-
 									<!-- IsDebt bit Unchecked -->
 									<!-- IsPaymentReceived bit Unchecked -->
 								</ion-col>
@@ -984,9 +988,9 @@
 									</div>
 								</ion-col>
 							</ion-row>
-
 							<!-- Other information -->
-							<ion-row class="hr-group" *ngIf="item.Id">
+							@if (item.Id) {
+							<ion-row class="hr-group">
 								<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 									<ion-list-header class="ion-no-padding">
 										<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -1005,18 +1009,21 @@
 									<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 								</ion-col>
 							</ion-row>
+							}
 						</ion-grid>
 					</div>
 				</div>
-
-				<div *ngIf="segmentView == 's4'"></div>
-
-				<div *ngIf="segmentView == 's5'"></div>
-
-				<div *ngIf="segmentView == 's6'"></div>
+				} @if (segmentView == 's4') {
+				<div></div>
+				} @if (segmentView == 's5') {
+				<div></div>
+				} @if (segmentView == 's6') {
+				<div></div>
+				}
 			</div>
 		</div>
 	</div>
+	}
 
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 	<input class="hide-all" #importfile type="file" accept=".xlsx" (change)="uploadOrderLine($event)" />
