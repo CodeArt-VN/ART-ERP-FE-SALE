@@ -120,7 +120,7 @@ export class SaleOrder3Page extends PageBase {
 					if (Number.isNaN(b.getTime())) return null;
 					const sameDay = a.getDate() == b.getDate() && a.getMonth() == b.getMonth() && a.getFullYear() == b.getFullYear();
 					if (sameDay) return null;
-					return lib.dateFormat(record.OrderDate, 'dd/mm/yyyy');
+					return lib.formatDisplayDate(record.OrderDate);
 				},
 			},
 		];
@@ -179,8 +179,8 @@ export class SaleOrder3Page extends PageBase {
 	enrichListItem(row: any): any {
 		if (!row) return row;
 		const i = { ...row };
-		i.OrderTimeText = i.OrderDate ? lib.dateFormat(i.OrderDate, 'hh:MM') : '';
-		i.OrderDateText = i.OrderDate ? lib.dateFormat(i.OrderDate, 'dd/mm/yy') : '';
+		i.OrderTimeText = i.OrderDate ? lib.formatDisplayTime(i.OrderDate) : '';
+		i.OrderDateText = i.OrderDate ? lib.formatDisplayDate(i.OrderDate) : '';
 		i.Query = i.OrderDate ? lib.dateFormat(i.OrderDate, 'yyyy-mm-dd') : '';
 		i.OriginalTotalAfterTaxText = lib.currencyFormat(i.OriginalTotalAfterTax);
 		i.TotalAfterTaxText = lib.currencyFormat(i.TotalAfterTax);

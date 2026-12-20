@@ -50,7 +50,7 @@
 		<ion-chip [color]="$safeNavigationMigration(selectedStatus?.Color)" (click)="resetQuery()">
 			<ion-label
 				>{{selectedStatus?.Name}} @if (query.OrderDateFrom && query.OrderDateTo) {
-				<small> {{query.OrderDateFrom | date:'dd/MM/yy'}} - {{query.OrderDateTo | date:'dd/MM/yy'}}</small>
+				<small> {{query.OrderDateFrom | erpDate:'dd/MM/yy'}} - {{query.OrderDateTo | erpDate:'dd/MM/yy'}}</small>
 				}
 			</ion-label>
 			<ion-icon name="close-circle"></ion-icon>

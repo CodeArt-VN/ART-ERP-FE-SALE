@@ -416,7 +416,7 @@
 					} }
 				</div>
 				@if (i.IDParent) {
-				<div class="col-code col-orderDate cell">{{i.OrderDate | date : 'yyyy/MM/dd HH:mm'}}</div>
+				<div class="col-code col-orderDate cell">{{i.OrderDate | erpDate: 'yyyy/MM/dd HH:mm'}}</div>
 				} @if (!i.IDParent) {
 				<div class="col-code col-orderDate cell" (click)="query.OrderDate=i.Query; pageConfig.isShowSearch=true; refresh()">
 					{{i.OrderDateText}} @if (i.OrderTimeText != '00:00' ) {

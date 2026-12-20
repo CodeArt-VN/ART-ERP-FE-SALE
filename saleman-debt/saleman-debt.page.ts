@@ -48,8 +48,8 @@ export class SalemanDebtPage extends PageBase {
 
 	loadedData(event) {
 		this.items.forEach((i) => {
-			i.OrderTimeText = i.OrderDate ? lib.dateFormat(i.OrderDate, 'hh:MM') : '';
-			i.OrderDateText = i.OrderDate ? lib.dateFormat(i.OrderDate, 'dd/mm/yy') : '';
+			i.OrderTimeText = i.OrderDate ? lib.formatDisplayTime(i.OrderDate) : '';
+			i.OrderDateText = i.OrderDate ? lib.formatDisplayDate(i.OrderDate) : '';
 			i.Query = i.OrderDate ? lib.dateFormat(i.OrderDate, 'yyyy-mm-dd') : '';
 			i.DiscountFromSalesmanText = lib.currencyFormat(i.DiscountFromSalesman);
 			i.ReceivedDiscountFromSalesmanText = lib.currencyFormat(i.ReceivedDiscountFromSalesman);

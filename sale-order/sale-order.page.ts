@@ -126,12 +126,12 @@ export class SaleOrderPage extends PageBase {
 			return row;
 		}
 		const i = { ...row };
-		i.OrderTimeText = i.OrderDate ? lib.dateFormat(i.OrderDate, 'hh:MM') : '';
-		i.OrderDateText = i.OrderDate ? lib.dateFormat(i.OrderDate, 'dd/mm/yy') : '';
+		i.OrderTimeText = i.OrderDate ? lib.formatDisplayTime(i.OrderDate) : '';
+		i.OrderDateText = i.OrderDate ? lib.formatDisplayDate(i.OrderDate) : '';
 		i.Query = i.OrderDate ? lib.dateFormat(i.OrderDate, 'yyyy-mm-dd') : '';
 
-		i.ExpectedDeliveryTimeText = i.ExpectedDeliveryDate ? lib.dateFormat(i.ExpectedDeliveryDate, 'hh:MM') : '';
-		i.ExpectedDeliveryDateText = i.ExpectedDeliveryDate ? lib.dateFormat(i.ExpectedDeliveryDate, 'dd/mm/yy') : '';
+		i.ExpectedDeliveryTimeText = i.ExpectedDeliveryDate ? lib.formatDisplayTime(i.ExpectedDeliveryDate) : '';
+		i.ExpectedDeliveryDateText = i.ExpectedDeliveryDate ? lib.formatDisplayDate(i.ExpectedDeliveryDate) : '';
 		i.QueryExpectedDeliveryDate = i.ExpectedDeliveryDate ? lib.dateFormat(i.ExpectedDeliveryDate, 'yyyy-mm-dd') : '';
 
 		i.OriginalTotalAfterTaxText = lib.currencyFormat(i.OriginalTotalAfterTax);
@@ -162,7 +162,7 @@ export class SaleOrderPage extends PageBase {
 		this.shipmentService.readShipmentList(this.shipmentQuery).then((resp: any) => {
 			this.shipmentList = resp.data;
 			this.shipmentList.forEach((i) => {
-				i.DeliveryDateText = lib.dateFormat(i.DeliveryDate, 'dd/mm/yy hh:MM');
+				i.DeliveryDateText = lib.formatDisplayDateTime(i.DeliveryDate);
 			});
 		});
 	}

@@ -60,8 +60,8 @@ export class ReceivableDebtPage extends PageBase {
 
 	loadedData(event) {
 		this.items.forEach((i) => {
-			i.OrderTimeText = i.OrderDate ? lib.dateFormat(i.OrderDate, 'hh:MM') : '';
-			i.OrderDateText = i.OrderDate ? lib.dateFormat(i.OrderDate, 'dd/mm/yy') : '';
+			i.OrderTimeText = i.OrderDate ? lib.formatDisplayTime(i.OrderDate) : '';
+			i.OrderDateText = i.OrderDate ? lib.formatDisplayDate(i.OrderDate) : '';
 			i.Query = i.OrderDate ? lib.dateFormat(i.OrderDate, 'yyyy-mm-dd') : '';
 			i.TotalAfterTaxText = lib.currencyFormat(i.TotalAfterTax);
 			i.DebtText = lib.currencyFormat(i.Debt);

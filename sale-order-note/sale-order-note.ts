@@ -69,9 +69,9 @@ export class SaleOrderNotePage extends PageBase {
 		}
 
 		this.items.forEach((i) => {
-			i.OrderDateText = lib.dateFormat(i.OrderDate, 'dd/mm/yy hh:MM');
-			i.ExpectedReceiptDateText = lib.dateFormat(i.ExpectedReceiptDate, 'dd/mm/yy hh:MM');
-			i.OrderTimeText = lib.dateFormat(i.OrderDate, 'hh:MM');
+			i.OrderDateText = lib.formatDisplayDateTime(i.OrderDate);
+			i.ExpectedReceiptDateText = lib.formatDisplayDateTime(i.ExpectedReceiptDate);
+			i.OrderTimeText = lib.formatDisplayTime(i.OrderDate);
 		});
 
 		if (this.id) {
@@ -146,7 +146,7 @@ export class SaleOrderNotePage extends PageBase {
 									o.CustomerName = this.customer?.CustomerName;
 									o.WorkPhone = this.customer?.WorkPhone;
 
-									o.OrderDateText = lib.dateFormat(o.OrderDate, 'dd/mm/yy hh:MM');
+									o.OrderDateText = lib.formatDisplayDateTime(o.OrderDate);
 									o.StatusText = lib.getAttrib(o.IDStatus, this.statusList, 'Name', 'NA', 'Id');
 									o._Status = this.statusList.find((d) => d.Id == o.IDStatsu || (o.Status && d.Code == o.Status));
 

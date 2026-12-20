@@ -67,7 +67,7 @@ export class SaleOrderMobileViewerPage extends PageBase {
 
 	loadedData(event) {
 		if (this.item.Id) {
-			this.item.OrderDateText = lib.dateFormat(this.item.OrderDate, 'hh:MM dd/mm/yyyy');
+			this.item.OrderDateText = lib.formatDisplayDateTime(this.item.OrderDate);
 			this.item.TotalAfterTaxText = lib.currencyFormat(this.item.TotalAfterTax);
 			this.item.OriginalTotalAfterTaxText = lib.currencyFormat(this.item.OriginalTotalAfterTax);
 

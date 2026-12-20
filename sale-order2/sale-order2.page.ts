@@ -161,7 +161,7 @@ export class SaleOrder2Page extends PageBase {
 		this.shipmentProvider.readShipmentList(this.shipmentQuery).then((resp: any) => {
 			this.shipmentList = resp.data;
 			this.shipmentList.forEach((i) => {
-				i.DeliveryDateText = lib.dateFormat(i.DeliveryDate, 'dd/mm/yy hh:MM');
+				i.DeliveryDateText = lib.formatDisplayDateTime(i.DeliveryDate);
 			});
 		});
 	}

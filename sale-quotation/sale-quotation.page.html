@@ -84,8 +84,8 @@
 			<ng-template let-i="row" datatable-cell-template>
 				@if (i.RequiredDate) {
 				<div class="col-date cell" (click)="nav('sale-quotation/'+i.Id,'forward')">
-					{{i.RequiredDate | date :'dd/MM/yyyy'}}
-					<small>{{i.RequiredDate | date:'hh:mm'}}</small>
+					{{i.RequiredDate | erpDate:'dd/MM/yyyy'}}
+					<small>{{i.RequiredDate | erpDate:'hh:mm'}}</small>
 				</div>
 				}
 			</ng-template>

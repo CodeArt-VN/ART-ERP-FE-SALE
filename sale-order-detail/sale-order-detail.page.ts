@@ -331,7 +331,7 @@ export class SaleOrderDetailPage extends PageBase {
 			//     this.formGroup.get('OriginalDiscountFromSalesman').enable();
 			// }
 
-			this.item.OrderDateText = lib.dateFormat(this.item.OrderDate, 'hh:MM dd/mm/yyyy');
+			this.item.OrderDateText = lib.formatDisplayDateTime(this.item.OrderDate);
 			//this.orderLineFormGroups.clear();
 
 			this.LoadTaxCodeDataSource(this.item._Customer);
