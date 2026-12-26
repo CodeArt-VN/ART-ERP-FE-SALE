@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, Input, NgZone, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { IonContent, ModalController } from '@ionic/angular/lazy';
+import { IonContent, ModalController } from '@ionic/angular';
 import { VirtualViewportComponent } from 'src/app/components/virtual-scroll/virtual-viewport.component';
 import { addToCart, cartLineCount, cartQty } from '../cart.util';
 import { DemoCartLine, DemoOutlet, DemoProduct } from '../demo-data';

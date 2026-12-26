@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController } from '@ionic/angular/lazy';
+import { ModalController } from '@ionic/angular';
 import { POSInvoiceModalPage } from 'src/app/pages/POS/pos-invoice-modal/pos-invoice-modal.page';
 import { EnvService } from 'src/app/services/core/env.service';
 import { CartSummary, buildCartSummary, cartLineCount, lineHasAdjustedUnitPrice, lineListUnitPrice, parseQtyInput, patchCartLine, recalcCartLine, setCartQty } from '../cart.util';

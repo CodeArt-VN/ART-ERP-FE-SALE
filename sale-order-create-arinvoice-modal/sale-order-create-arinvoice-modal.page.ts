@@ -1,6 +1,6 @@
 import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { AC_ARInvoiceService } from 'src/app/pages/ACCOUNTANT/.services/ac-ar-invoice.service';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';

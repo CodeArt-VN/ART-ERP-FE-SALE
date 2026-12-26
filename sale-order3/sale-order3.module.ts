@@ -1,4 +1,4 @@
-import { IonicModule } from '@ionic/angular/lazy';
+import { IonicStandaloneModule } from '@app/ionic-standalone';
 import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +12,7 @@ import { POSInvoiceModalPageModule } from '../../POS/pos-invoice-modal/pos-invoi
 
 @NgModule({
 	imports: [
-		IonicModule,
+		IonicStandaloneModule,
 		CommonModule,
 		FormsModule,
 		ShareModule,

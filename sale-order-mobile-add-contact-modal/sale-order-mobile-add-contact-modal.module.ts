@@ -1,7 +1,7 @@
 // import { NgModule } from '@angular/core';
 // import { CommonModule } from '@angular/common';
 // import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-// import { IonicModule } from '@ionic/angular';
+// import { IonicStandaloneModule } from '@app/ionic-standalone';
 
 // import { SaleOrderMobileAddContactModalPage } from './sale-order-mobile-add-contact-modal.page';
 // import { ShareModule } from 'src/app/share.module';
@@ -19,7 +19,7 @@
 //     CommonModule,
 //     FormsModule,
 //     ShareModule,
-//     IonicModule,
+//     IonicStandaloneModule,
 //     ReactiveFormsModule,
 //     ShareModule,
 //     RouterModule.forChild(routes),

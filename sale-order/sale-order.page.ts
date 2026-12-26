@@ -2,7 +2,7 @@ import { SHIP_ShipmentService } from 'src/app/pages/SHIP/.services/shipment.serv
 import { SALE_OrderService } from 'src/app/pages/SALE/.services/sale-order.service';
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { lib } from 'src/app/services/static/global-functions';

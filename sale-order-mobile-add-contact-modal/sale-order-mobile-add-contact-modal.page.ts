@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { PageBase } from 'src/app/page-base';
-import { ModalController, NavController, LoadingController } from '@ionic/angular/lazy';
+import { ModalController, NavController, LoadingController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { CRM_ContactProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormGroup } from '@angular/forms';

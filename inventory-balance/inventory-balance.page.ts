@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
+import { ModalController, NavController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { SALE_InventoryService } from '../.services/sale-inventory.service';
